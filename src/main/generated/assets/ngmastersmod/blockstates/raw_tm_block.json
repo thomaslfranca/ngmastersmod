@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "ngmastersmod:block/raw_tm_block"
+    }
+  }
+}

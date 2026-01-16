@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "ngmastersmod:tm_hoe"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_tm_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ngmastersmod:tm_ingot"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_tm_ingot",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "ngmastersmod:tm_hoe"
+    ]
+  },
+  "sends_telemetry_event": false
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "group": "metal_blasting",
+  "ingredient": {
+    "item": "ngmastersmod:raw_cs"
+  },
+  "result": "ngmastersmod:cs_ingot"
+}

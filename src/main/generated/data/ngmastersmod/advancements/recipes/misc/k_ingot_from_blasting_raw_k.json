@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_raw_k": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ngmastersmod:raw_k"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "minecraft:k_ingot_from_blasting_raw_k"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_raw_k",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minecraft:k_ingot_from_blasting_raw_k"
+    ]
+  },
+  "sends_telemetry_event": false
+}

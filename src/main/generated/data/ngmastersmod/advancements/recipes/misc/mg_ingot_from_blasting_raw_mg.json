@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_raw_mg": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ngmastersmod:raw_mg"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "minecraft:mg_ingot_from_blasting_raw_mg"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_raw_mg",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minecraft:mg_ingot_from_blasting_raw_mg"
+    ]
+  },
+  "sends_telemetry_event": false
+}

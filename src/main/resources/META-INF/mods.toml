@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="ngmastersmod"
+version="${file.jarVersion}"
+displayName="NG Masters Mod"
+description='''Um mod customizado para Minecraft Java Edition'''
+authors="NG Masters"
+
+[[dependencies.ngmastersmod]]
+modId="forge"
+mandatory=true
+versionRange="[47,48)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.ngmastersmod]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
+

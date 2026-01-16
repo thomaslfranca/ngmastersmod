@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_raw_rh": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ngmastersmod:raw_rh"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "minecraft:rh_ingot_from_smelting_raw_rh"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_raw_rh",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minecraft:rh_ingot_from_smelting_raw_rh"
+    ]
+  },
+  "sends_telemetry_event": false
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_raw_zn": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ngmastersmod:raw_zn"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "minecraft:zn_ingot_from_blasting_raw_zn"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_raw_zn",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minecraft:zn_ingot_from_blasting_raw_zn"
+    ]
+  },
+  "sends_telemetry_event": false
+}

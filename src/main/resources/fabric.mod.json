@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "ngmastersmod",
+  "version": "${version}",
+
+  "name": "Tabela Periódica Mod",
+  "description": "Mod que adiciona todos os minérios da tabela periódica ao Minecraft",
+  "authors": [
+    "Mod Developer"
+  ],
+  "contact": {
+    "homepage": "",
+    "sources": ""
+  },
+
+  "license": "MIT",
+  "icon": "assets/ngmastersmod/icon.png",
+
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.ngmasters.ngmastersmod.NgMastersMod"
+    ],
+    "client": [
+      "com.ngmasters.ngmastersmod.NgMastersModClient"
+    ],
+    "fabric-datagen": [
+      "com.ngmasters.ngmastersmod.datagen.NgMastersModDataGenerator"
+    ]
+  },
+  "mixins": [
+    "ngmastersmod.mixins.json"
+  ],
+
+  "depends": {
+    "fabricloader": ">=0.14.22",
+    "fabric-api": "*",
+    "minecraft": "~1.20.1",
+    "java": ">=17"
+  },
+  "suggests": {
+    "another-mod": "*"
+  }
+}
+

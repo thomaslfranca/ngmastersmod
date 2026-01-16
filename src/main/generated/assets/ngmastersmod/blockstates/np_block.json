@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "ngmastersmod:block/np_block"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "ngmastersmod:block/deepslate_tm_ore"
+  }
+}
