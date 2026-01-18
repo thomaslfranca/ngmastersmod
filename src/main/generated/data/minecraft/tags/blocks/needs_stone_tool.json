@@ -1,0 +1,31 @@
+{
+  "replace": false,
+  "values": [
+    "ngmastersmod:cr_ore",
+    "ngmastersmod:deepslate_cr_ore",
+    "ngmastersmod:ti_ore",
+    "ngmastersmod:deepslate_ti_ore",
+    "ngmastersmod:mg_ore",
+    "ngmastersmod:deepslate_mg_ore",
+    "ngmastersmod:mn_ore",
+    "ngmastersmod:deepslate_mn_ore",
+    "ngmastersmod:al_ore",
+    "ngmastersmod:deepslate_al_ore",
+    "ngmastersmod:k_ore",
+    "ngmastersmod:deepslate_k_ore",
+    "ngmastersmod:na_ore",
+    "ngmastersmod:deepslate_na_ore",
+    "ngmastersmod:v_ore",
+    "ngmastersmod:deepslate_v_ore",
+    "ngmastersmod:zr_ore",
+    "ngmastersmod:deepslate_zr_ore",
+    "ngmastersmod:fe_ore",
+    "ngmastersmod:deepslate_fe_ore",
+    "ngmastersmod:ba_ore",
+    "ngmastersmod:deepslate_ba_ore",
+    "ngmastersmod:ca_ore",
+    "ngmastersmod:deepslate_ca_ore",
+    "ngmastersmod:sr_ore",
+    "ngmastersmod:deepslate_sr_ore"
+  ]
+}

@@ -2,8 +2,10 @@ package com.ngmasters.ngmastersmod.datagen;
 
 import com.ngmasters.ngmastersmod.block.ModBlocks;
 import com.ngmasters.ngmastersmod.element.PeriodicTable;
+import com.ngmasters.ngmastersmod.element.ElementData.OreRarity;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
+import net.minecraft.block.Block;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.tag.BlockTags;
 
@@ -17,16 +19,24 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
     @Override
     protected void configure(RegistryWrapper.WrapperLookup arg) {
         PeriodicTable.getAllMetals().forEach((symbol, element) -> {
-            getOrCreateTagBuilder(BlockTags.PICKAXE_MINEABLE)
-                    .add(ModBlocks.getOreBlock(symbol))
-                    .add(ModBlocks.getDeepslateOreBlock(symbol))
-                    .add(ModBlocks.getRawOreBlock(symbol))
-                    .add(ModBlocks.getMetalBlock(symbol));
+            Block ore = ModBlocks.getOreBlock(symbol);
+            Block deepslate = ModBlocks.getDeepslateOreBlock(symbol);
+            Block raw = ModBlocks.getRawOreBlock(symbol);
+            Block metal = ModBlocks.getMetalBlock(symbol);
 
-            // Define o nível de picareta necessário baseado na raridade (exemplo simplificado)
-            getOrCreateTagBuilder(BlockTags.NEEDS_IRON_TOOL)
-                    .add(ModBlocks.getOreBlock(symbol))
-                    .add(ModBlocks.getDeepslateOreBlock(symbol));
+            getOrCreateTagBuilder(BlockTags.PICKAXE_MINEABLE)
+                    .add(ore).add(deepslate).add(raw).add(metal);
+
+            // Requisitos baseados na raridade
+            int rarityIndex = element.getRarity().ordinal();
+            
+            if (rarityIndex >= 4) { // EPIC e LEGENDARY
+                getOrCreateTagBuilder(BlockTags.NEEDS_DIAMOND_TOOL).add(ore).add(deepslate);
+            } else if (rarityIndex >= 2) { // RARE e VERY_RARE
+                getOrCreateTagBuilder(BlockTags.NEEDS_IRON_TOOL).add(ore).add(deepslate);
+            } else { // COMMON e UNCOMMON
+                getOrCreateTagBuilder(BlockTags.NEEDS_STONE_TOOL).add(ore).add(deepslate);
+            }
         });
     }
 }

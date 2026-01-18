@@ -41,12 +41,12 @@ public class ElementData {
     public int getColor() { return color; }
 
     public enum OreRarity {
-        COMMON(0.8f, 0.15f),      // 80% chance de spawn, 15% de drop extra
-        UNCOMMON(0.5f, 0.10f),    // 50% chance de spawn, 10% de drop extra
-        RARE(0.3f, 0.05f),        // 30% chance de spawn, 5% de drop extra
-        VERY_RARE(0.15f, 0.02f),  // 15% chance de spawn, 2% de drop extra
-        EPIC(0.05f, 0.01f),       // 5% chance de spawn, 1% de drop extra
-        LEGENDARY(0.01f, 0.005f); // 1% chance de spawn, 0.5% de drop extra
+        COMMON(0.8f, 0.05f),      // 80% spawn, 5% extra drop
+        UNCOMMON(0.5f, 0.10f),    // 50% spawn, 10% extra drop
+        RARE(0.3f, 0.15f),        // 30% spawn, 15% extra drop
+        VERY_RARE(0.15f, 0.25f),  // 15% spawn, 25% extra drop
+        EPIC(0.05f, 0.50f),       // 5% spawn, 50% extra drop
+        LEGENDARY(0.01f, 1.0f);   // 1% spawn, 100% extra drop (sempre dropa bônus)
 
         private final float spawnChance;
         private final float extraDropChance;

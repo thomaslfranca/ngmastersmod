@@ -1,4 +1,4 @@
-// 1.20.1	2026-01-16T19:03:46.926668123	Tabela Periódica Mod/Recipes
+// 1.20.1	2026-01-17T08:44:35.926273681	Tabela Periódica Mod/Recipes
 c2ca157703ae7279253cc47bc9d78481c452bda2 data/ngmastersmod/advancements/recipes/combat/ru_sword.json
 3c1a4a60bf0a69bc86e4f2b2096c5aec6fcd5bfc data/ngmastersmod/advancements/recipes/tools/tb_pickaxe.json
 69ed817803a66a95d20d3ea525d524623672b39f data/ngmastersmod/advancements/recipes/tools/th_axe.json
@@ -467,8 +467,8 @@ ba8d8fb7b1fd493f613bf411c2d831dacdc2ef86 data/ngmastersmod/recipes/ni_ingot_from
 cef22e1227e1458279ea32fcf0c9c52041e9d72d data/ngmastersmod/advancements/recipes/tools/ti_axe.json
 f57dc16853c480b51bf95b1a3a9e61e245732389 data/ngmastersmod/advancements/recipes/tools/al_shovel.json
 94d02ca60b88980c826a01514cf7f6bba9b0cf0e data/ngmastersmod/advancements/recipes/combat/bi_sword.json
-653993a5d6a8c85b3b56fd9850fd5988371874f7 data/ngmastersmod/advancements/recipes/tools/mn_axe.json
 fd5c8379a0875ca2d967ceb453b0d6cc17103242 data/ngmastersmod/advancements/recipes/tools/dy_pickaxe.json
+653993a5d6a8c85b3b56fd9850fd5988371874f7 data/ngmastersmod/advancements/recipes/tools/mn_axe.json
 c0e45fd203aab374f8dabdf527d6de007a5fed8e data/ngmastersmod/advancements/recipes/tools/mg_pickaxe.json
 8481111990df1ae4ccd11275e1de08dcd36926f2 data/ngmastersmod/advancements/recipes/tools/al_axe.json
 783d0f408993fdd4fc6c93e3c379817405559841 data/ngmastersmod/recipes/re_sword.json
@@ -895,8 +895,8 @@ da7504d399389ccb1527fedc7f05f535196ddc57 data/ngmastersmod/advancements/recipes/
 8d5df9b9a19d522c244e5c8e2650b2a79da226e0 data/ngmastersmod/recipes/co_sword.json
 ac50adc5986e31f448c14bcb815e7b457680c858 data/ngmastersmod/advancements/recipes/tools/w_axe.json
 7ac8f8f117dbe75ec950764798b6f98951d226cc data/ngmastersmod/advancements/recipes/tools/w_hoe.json
-69268acd7b4da9cf6db302597b2c6625f2ea8299 data/ngmastersmod/advancements/recipes/misc/ta_ingot_from_smelting_raw_ta.json
 a4a3dad616b2ef9e699a5986a46536a43f320ff9 data/ngmastersmod/recipes/pu_sword.json
+69268acd7b4da9cf6db302597b2c6625f2ea8299 data/ngmastersmod/advancements/recipes/misc/ta_ingot_from_smelting_raw_ta.json
 6427c0d08cfcbb32e505ebfc421e8594c22b0a21 data/ngmastersmod/recipes/as_hoe.json
 4d801cdba6c7330add0bc2735d6e4a71c8d54166 data/ngmastersmod/recipes/y_pickaxe.json
 4a242faef171c8926182ba092a62c9047b12d0cc data/ngmastersmod/recipes/cu_ingot_from_smelting_raw_cu.json
@@ -976,8 +976,8 @@ a482096d5dd7056f5c2555fbf23f80250e608940 data/ngmastersmod/recipes/sr_sword.json
 2fbdb12c80d684d2e02f812dcb9765449e82eea0 data/ngmastersmod/advancements/recipes/tools/hf_hoe.json
 724ee620172ae92a8b6c05905a37b0c54c162efe data/ngmastersmod/advancements/recipes/tools/ag_axe.json
 a02999eb10cac79595328c67f8ad6c96a8dba4ec data/ngmastersmod/advancements/recipes/tools/ra_shovel.json
-913c1db70072e02dd0cb6036eb44fae6dd49a93e data/ngmastersmod/advancements/recipes/tools/cu_shovel.json
 dadd51c1d32715eb86a2ee15b2e182aef13392ab data/ngmastersmod/advancements/recipes/tools/ce_shovel.json
+913c1db70072e02dd0cb6036eb44fae6dd49a93e data/ngmastersmod/advancements/recipes/tools/cu_shovel.json
 dc88e49483a98cc43594d3a1a48b0cb20dd7b0f5 data/ngmastersmod/advancements/recipes/misc/se_ingot_from_smelting_raw_se.json
 30b96b89ce3aae0e594019ed2cba0901ceeb078f data/ngmastersmod/recipes/ca_pickaxe.json
 4a0787fb680276f27a625995b5d0e5a7de5cf726 data/ngmastersmod/recipes/fr_ingot_from_smelting_raw_fr.json
