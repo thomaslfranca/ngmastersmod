@@ -17,7 +17,7 @@ public class PeriodicTable {
 
     static {
         // Colors: approximate hex values
-        registerElement("Iron", "Fe", 26, 56300.0, true, 0xD8AF93);
+
         registerElement("Aluminum", "Al", 13, 82300.0, true, 0xE5E5E5);
         registerElement("Calcium", "Ca", 20, 41500.0, true, 0xFFF5E1);
         registerElement("Sodium", "Na", 11, 23000.0, true, 0xE6E6E6);
@@ -32,7 +32,7 @@ public class PeriodicTable {
         registerElement("Chromium", "Cr", 24, 102.0, true, 0xDAE5E5);
         registerElement("Nickel", "Ni", 28, 84.0, true, 0xE3E3E3);
         registerElement("Zinc", "Zn", 30, 70.0, true, 0xD0D0D0);
-        registerElement("Copper", "Cu", 29, 60.0, true, 0xE77C56);
+
         registerElement("Cobalt", "Co", 27, 25.0, true, 0x4D5C96);
         registerElement("Lead", "Pb", 82, 14.0, true, 0x565656);
         registerElement("Gallium", "Ga", 31, 19.0, true, 0xBDBDBD);
