@@ -13,6 +13,8 @@ public class ModEnglishLanguageProvider extends FabricLanguageProvider {
 
     @Override
     public void generateTranslations(TranslationBuilder translationBuilder) {
+        translationBuilder.add("itemGroup.ngmastersmod", "Periodic Table");
+
         PeriodicTable.getAllMetals().forEach((symbol, element) -> {
             String nameWithSymbol = element.getName() + " (" + symbol + ")";
             

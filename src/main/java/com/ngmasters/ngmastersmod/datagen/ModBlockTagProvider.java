@@ -30,9 +30,7 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
             // Requisitos baseados na raridade
             int rarityIndex = element.getRarity().ordinal();
             
-            if (rarityIndex >= 4) { // EPIC e LEGENDARY
-                getOrCreateTagBuilder(BlockTags.NEEDS_DIAMOND_TOOL).add(ore).add(deepslate);
-            } else if (rarityIndex >= 2) { // RARE e VERY_RARE
+            if (rarityIndex >= 2) { // RARE, VERY_RARE, EPIC, LEGENDARY
                 getOrCreateTagBuilder(BlockTags.NEEDS_IRON_TOOL).add(ore).add(deepslate);
             } else { // COMMON e UNCOMMON
                 getOrCreateTagBuilder(BlockTags.NEEDS_STONE_TOOL).add(ore).add(deepslate);

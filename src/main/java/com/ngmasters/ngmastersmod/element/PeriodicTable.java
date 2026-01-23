@@ -18,7 +18,7 @@ public class PeriodicTable {
     static {
         // Colors: approximate hex values
 
-        registerElement("Aluminum", "Al", 13, 82300.0, true, 0xE5E5E5);
+        registerElement("Aluminium", "Al", 13, 82300.0, true, 0xE5E5E5);
         registerElement("Calcium", "Ca", 20, 41500.0, true, 0xFFF5E1);
         registerElement("Sodium", "Na", 11, 23000.0, true, 0xE6E6E6);
         registerElement("Potassium", "K", 19, 20900.0, true, 0xFFE4E1);
@@ -54,7 +54,6 @@ public class PeriodicTable {
         registerElement("Cerium", "Ce", 58, 66.5, true, 0xE8E8C0);
         registerElement("Praseodymium", "Pr", 59, 9.2, true, 0xE0E0A0);
         registerElement("Neodymium", "Nd", 60, 41.5, true, 0xD8D8D8);
-        registerElement("Promethium", "Pm", 61, 0.0, true, 0xD0D0D0);
         registerElement("Samarium", "Sm", 62, 7.05, true, 0xD0D0D0);
         registerElement("Europium", "Eu", 63, 2.0, true, 0xD0D0D0);
         registerElement("Gadolinium", "Gd", 64, 6.2, true, 0xD0D0D0);
@@ -73,7 +72,6 @@ public class PeriodicTable {
         registerElement("Osmium", "Os", 76, 0.0015, true, 0x707090);
         registerElement("Iridium", "Ir", 77, 0.001, true, 0xA0A0B0);
         registerElement("Molybdenum", "Mo", 42, 1.2, true, 0x909090);
-        registerElement("Technetium", "Tc", 43, 0.0, true, 0x909090);
         registerElement("Niobium", "Nb", 41, 20.0, true, 0x9090A0);
         registerElement("Germanium", "Ge", 32, 1.5, true, 0x909090);
         registerElement("Arsenic", "As", 33, 1.8, true, 0xA0A0A0);
@@ -81,14 +79,10 @@ public class PeriodicTable {
         registerElement("Bromine", "Br", 35, 2.4, false, 0x903030);
         registerElement("Rubidium", "Rb", 37, 90.0, true, 0xD0D0D0);
         registerElement("Cesium", "Cs", 55, 3.0, true, 0xD0D0D0);
-        registerElement("Francium", "Fr", 87, 0.0, true, 0xD0D0D0);
         registerElement("Radium", "Ra", 88, 0.0000009, true, 0xD0D0D0);
-        registerElement("Actinium", "Ac", 89, 0.0, true, 0xD0D0D0);
         registerElement("Thorium", "Th", 90, 9.6, true, 0xD0D0D0);
         registerElement("Protactinium", "Pa", 91, 0.0000014, true, 0xD0D0D0);
         registerElement("Uranium", "U", 92, 2.7, true, 0x40B040);
-        registerElement("Neptunium", "Np", 93, 0.0, true, 0x40A040);
-        registerElement("Plutonium", "Pu", 94, 0.0, true, 0x409040);
     }
 
     public static ElementData getElement(String symbol) {

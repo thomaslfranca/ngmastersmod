@@ -14,8 +14,8 @@ public class ModBlockLootTableGenerator extends FabricBlockLootTableProvider {
     @Override
     public void generate() {
         PeriodicTable.getAllMetals().forEach((symbol, element) -> {
-            addDrop(ModBlocks.getOreBlock(symbol), ModItems.getElementItems(symbol).rawOre);
-            addDrop(ModBlocks.getDeepslateOreBlock(symbol), ModItems.getElementItems(symbol).rawOre);
+            addDrop(ModBlocks.getOreBlock(symbol), oreDrops(ModBlocks.getOreBlock(symbol), ModItems.getElementItems(symbol).rawOre));
+            addDrop(ModBlocks.getDeepslateOreBlock(symbol), oreDrops(ModBlocks.getDeepslateOreBlock(symbol), ModItems.getElementItems(symbol).rawOre));
             addDrop(ModBlocks.getMetalBlock(symbol));
             addDrop(ModBlocks.getRawOreBlock(symbol));
         });

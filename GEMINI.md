@@ -64,3 +64,16 @@ The core of the mod's data is managed in the `PeriodicTable.java` file. This fil
 ### Adding New Elements
 
 To add a new element to the mod, you simply need to add a new entry to the `ELEMENTS` map in `PeriodicTable.java`. The mod's dynamic registration system will automatically create all the necessary items, blocks, and world generation rules for the new element.
+
+## External Assets
+
+### Textures Directory
+There is an external directory containing textures that are manually created and added incrementally. This directory is located at:
+`/home/thomas/projects/textures/`
+
+Structure:
+*   `ingot/`: Contains textures for ingots (e.g., `[element]_ingot.png`).
+*   `ore/`: Contains textures for ore blocks (e.g., `[element]_ore.png`).
+*   `raw/`: Contains textures for raw ores (e.g., `raw_[element].png` or `raw_[element]_ore.png`).
+
+These textures serve as the source for the mod's visual assets and should be referenced when adding new textures to the mod.

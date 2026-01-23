@@ -38,14 +38,14 @@ public class ModBlocks {
         // Bloco de minério normal
         Block oreBlock = Registry.register(Registries.BLOCK,
             new Identifier(NgMastersMod.MOD_ID, nameLower + "_ore"),
-            new Block(FabricBlockSettings.copyOf(Blocks.IRON_ORE)
-                .strength(element.getRarity().ordinal() * 0.5f + 3.0f, 3.0f)));
+            new Block(FabricBlockSettings.copyOf(Blocks.STONE)
+                .strength(1.5f, 3.0f)));
 
         // Bloco de minério em deepslate
         Block deepslateOreBlock = Registry.register(Registries.BLOCK,
             new Identifier(NgMastersMod.MOD_ID, "deepslate_" + nameLower + "_ore"),
-            new Block(FabricBlockSettings.copyOf(Blocks.DEEPSLATE_IRON_ORE)
-                .strength(element.getRarity().ordinal() * 0.5f + 4.5f, 3.0f)));
+            new Block(FabricBlockSettings.copyOf(Blocks.DEEPSLATE)
+                .strength(3.0f, 3.0f)));
 
         // Bloco de minério bruto
         Block rawOreBlock = Registry.register(Registries.BLOCK,
