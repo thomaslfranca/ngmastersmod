@@ -34,35 +34,35 @@ public class ModPlacedFeatures {
 
             switch (element.getRarity()) {
                 case COMMON:
-                    veinsPerChunk = (int) (element.getRarity().getSpawnChance() * 10); // e.g., 8
+                    veinsPerChunk = 40;
+                    minHeight = YOffset.fixed(-64);
+                    maxHeight = YOffset.fixed(128);
+                    break;
+                case UNCOMMON:
+                    veinsPerChunk = 30;
+                    minHeight = YOffset.fixed(-64);
+                    maxHeight = YOffset.fixed(100);
+                    break;
+                case RARE:
+                    veinsPerChunk = 20;
                     minHeight = YOffset.fixed(-64);
                     maxHeight = YOffset.fixed(80);
                     break;
-                case UNCOMMON:
-                    veinsPerChunk = (int) (element.getRarity().getSpawnChance() * 10); // e.g., 5
-                    minHeight = YOffset.fixed(-40);
+                case VERY_RARE:
+                    veinsPerChunk = 15;
+                    minHeight = YOffset.fixed(-64);
                     maxHeight = YOffset.fixed(60);
                     break;
-                case RARE:
-                    veinsPerChunk = (int) (element.getRarity().getSpawnChance() * 10); // e.g., 3
-                    minHeight = YOffset.fixed(-30);
-                    maxHeight = YOffset.fixed(30);
-                    break;
-                case VERY_RARE:
-                    veinsPerChunk = (int) (element.getRarity().getSpawnChance() * 10); // e.g., 1 or 2
-                    minHeight = YOffset.fixed(-60);
-                    maxHeight = YOffset.fixed(0);
-                    break;
                 case EPIC:
-                    veinsPerChunk = (int) (element.getRarity().getSpawnChance() * 10); // e.g., 0 or 1
+                    veinsPerChunk = 10;
                     minHeight = YOffset.fixed(-64);
-                    maxHeight = YOffset.fixed(-20);
+                    maxHeight = YOffset.fixed(40);
                     break;
                 case LEGENDARY:
                 default:
-                    veinsPerChunk = (int) (element.getRarity().getSpawnChance() * 10); // e.g., 0
+                    veinsPerChunk = 8;
                     minHeight = YOffset.fixed(-64);
-                    maxHeight = YOffset.fixed(-50);
+                    maxHeight = YOffset.fixed(20);
                     break;
             }
 

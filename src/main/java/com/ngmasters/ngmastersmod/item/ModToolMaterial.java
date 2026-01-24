@@ -13,24 +13,32 @@ public class ModToolMaterial implements ToolMaterial {
 
     @Override
     public int getDurability() {
-        // Durabilidade baseada na raridade: comum (250) até lendária (2500)
-        return (element.getRarity().ordinal() + 1) * 350;
+        // Durabilidade baseada na tenacidade real (toughness)
+        // Escala: 0.1 (Sódio) ~ 40 usos | 9.5 (Tungstênio) ~ 3800 usos
+        return (int) (element.getToughness() * 400);
     }
 
     @Override
     public float getMiningSpeedMultiplier() {
-        return 4.0f + (element.getRarity().ordinal() * 1.5f);
+        // Velocidade baseada na dureza Mohs
+        // Escala: 0.5 (Sódio) ~ 2.0x | 8.5 (Crômio) ~ 17.0x
+        return (float) (element.getHardness() * 2.0f + 1.0f);
     }
 
     @Override
     public float getAttackDamage() {
-        return 2.0f + element.getRarity().ordinal();
+        // Dano baseado na dureza do material
+        return (float) (element.getHardness() * 0.7f);
     }
 
     @Override
     public int getMiningLevel() {
         // Nível de mineração (0=Madeira, 1=Pedra, 2=Ferro, 3=Diamante, 4=Netherite)
-        return Math.min(4, element.getRarity().ordinal() + 1);
+        // Agora baseado na dureza Mohs: < 2: Nível 1 | < 4: Nível 2 | < 6: Nível 3 | > 6: Nível 4
+        if (element.getHardness() < 2.0) return 1;
+        if (element.getHardness() < 4.0) return 2;
+        if (element.getHardness() < 6.0) return 3;
+        return 4;
     }
 
     @Override

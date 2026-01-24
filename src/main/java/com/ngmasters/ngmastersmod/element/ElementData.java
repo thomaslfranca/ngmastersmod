@@ -12,14 +12,18 @@ public class ElementData {
     private final OreRarity rarity;
     private final boolean isMetal;
     private final int color;
+    private final double hardness;  // Dureza Mohs
+    private final double toughness; // Resistência/Tenacidade (0.0 a 10.0)
 
-    public ElementData(String name, String symbol, int atomicNumber, double abundance, boolean isMetal, int color) {
+    public ElementData(String name, String symbol, int atomicNumber, double abundance, boolean isMetal, int color, double hardness, double toughness) {
         this.name = name;
         this.symbol = symbol;
         this.atomicNumber = atomicNumber;
         this.abundance = abundance;
         this.isMetal = isMetal;
         this.color = color;
+        this.hardness = hardness;
+        this.toughness = toughness;
         this.rarity = calculateRarity(abundance);
     }
 
@@ -39,6 +43,8 @@ public class ElementData {
     public OreRarity getRarity() { return rarity; }
     public boolean isMetal() { return isMetal; }
     public int getColor() { return color; }
+    public double getHardness() { return hardness; }
+    public double getToughness() { return toughness; }
 
     public enum OreRarity {
         COMMON(0.8f, 0.05f),      // 80% spawn, 5% extra drop
