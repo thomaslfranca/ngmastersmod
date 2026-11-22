@@ -18,7 +18,9 @@ public class ModModelProvider extends FabricModelProvider {
     public void generateBlockStateModels(BlockStateModelGenerator blockStateModelGenerator) {
         PeriodicTable.getAllMetals().forEach((symbol, element) -> {
             blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.getOreBlock(symbol));
-            blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.getDeepslateOreBlock(symbol));
+            if (PeriodicTable.hasDeepslateOre(symbol)) {
+                blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.getDeepslateOreBlock(symbol));
+            }
             blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.getRawOreBlock(symbol));
             blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.getMetalBlock(symbol));
         });

@@ -20,20 +20,13 @@ public class ModOreGeneration {
         PeriodicTable.getAllMetals().forEach((symbol, element) -> {
             String nameLower = symbol.toLowerCase();
 
-            // Register normal ore
+            // Um veio por elemento (pedra e deepslate no mesmo veio)
             RegistryKey<PlacedFeature> normalOrePlacedFeatureKey = ModPlacedFeatures.of(nameLower + "_ore_placed");
             BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(),
                     GenerationStep.Feature.UNDERGROUND_ORES, normalOrePlacedFeatureKey);
             PLACED_ORE_FEATURES.put(nameLower + "_ore", normalOrePlacedFeatureKey);
-
-
-            // Register deepslate ore
-            RegistryKey<PlacedFeature> deepslateOrePlacedFeatureKey = ModPlacedFeatures.of("deepslate_" + nameLower + "_ore_placed");
-            BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(),
-                    GenerationStep.Feature.UNDERGROUND_ORES, deepslateOrePlacedFeatureKey);
-            PLACED_ORE_FEATURES.put("deepslate_" + nameLower + "_ore", deepslateOrePlacedFeatureKey);
         });
 
-        NgMastersMod.LOGGER.info("Geração de minérios para " + PLACED_ORE_FEATURES.size() / 2 + " elementos configurada.");
+        NgMastersMod.LOGGER.info("Geração de minérios para " + PeriodicTable.getAllMetals().size() + " elementos configurada.");
     }
 }

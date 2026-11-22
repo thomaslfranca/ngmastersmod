@@ -1,4 +1,4 @@
-// 1.20.1	2026-01-23T17:01:32.709089152	Tabela Periódica Mod/Tags for minecraft:block
-fe4c8f6f72538011f74969155fc5be4e623c0dce data/minecraft/tags/blocks/mineable/pickaxe.json
+// 1.20.1	2026-11-22T16:13:31.510276783	Tabela Periódica Mod/Tags for minecraft:block
+eb76dd221042fe7f2ecb4a391af708138ff52e84 data/minecraft/tags/blocks/mineable/pickaxe.json
 b4dd1a30fc073bb418b81bdaf03e3b4b2a1da1d5 data/minecraft/tags/blocks/needs_stone_tool.json
-fe2370c266dd817201c66402b431e5952f775743 data/minecraft/tags/blocks/needs_iron_tool.json
+f9a4785208df5771cb8ffc05b248dc46e6a2eec4 data/minecraft/tags/blocks/needs_iron_tool.json

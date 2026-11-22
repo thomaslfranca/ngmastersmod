@@ -69,7 +69,7 @@ To add a new element to the mod, you simply need to add a new entry to the `ELEM
 
 ### Textures Directory
 There is an external directory containing textures that are manually created and added incrementally. This directory is located at:
-`/home/thomas/projects/textures/`
+`textures_true/` (na raiz do projeto; `scripts/sync_textures.py` copia para `src/main/resources` a cada build)
 
 Structure:
 *   `ingot/`: Contains textures for ingots (e.g., `[element]_ingot.png`).

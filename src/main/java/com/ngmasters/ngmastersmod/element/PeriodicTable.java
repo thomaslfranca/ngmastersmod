@@ -2,6 +2,7 @@ package com.ngmasters.ngmastersmod.element;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Tabela periódica com dados de abundância na crosta terrestre
@@ -11,8 +12,18 @@ import java.util.Map;
 public class PeriodicTable {
     private static final Map<String, ElementData> ELEMENTS = new HashMap<>();
 
+    /** Metais que já existem no Minecraft vanilla — não registrados pelo mod. */
+    private static final Set<String> VANILLA_METALS = Set.of("Fe", "Cu", "Au");
+
+    /** Elementos sem variante de minério em deepslate (sem textura). */
+    private static final Set<String> NO_DEEPSLATE_ORE = Set.of("Ir");
+
+    private static void registerElement(String name, String symbol, int atomicNumber, double abundance, boolean isMetal, int color, double hardness, double toughness, int luminance) {
+        ELEMENTS.put(symbol, new ElementData(name, symbol, atomicNumber, abundance, isMetal, color, hardness, toughness, luminance));
+    }
+
     private static void registerElement(String name, String symbol, int atomicNumber, double abundance, boolean isMetal, int color, double hardness, double toughness) {
-        ELEMENTS.put(symbol, new ElementData(name, symbol, atomicNumber, abundance, isMetal, color, hardness, toughness));
+        registerElement(name, symbol, atomicNumber, abundance, isMetal, color, hardness, toughness, 0);
     }
 
     static {
@@ -45,7 +56,6 @@ public class PeriodicTable {
         registerElement("Mercury", "Hg", 80, 0.085, true, 0xB5B5B5, 1.5, 0.5);
         registerElement("Silver", "Ag", 47, 0.075, true, 0xEEEEEE, 2.5, 2.5);
         registerElement("Palladium", "Pd", 46, 0.015, true, 0xDEDEDE, 4.75, 5.0);
-        registerElement("Gold", "Au", 79, 0.004, true, 0xFFD700, 2.5, 2.0);
         registerElement("Platinum", "Pt", 78, 0.005, true, 0xE5E5E5, 3.5, 6.0);
         registerElement("Rhodium", "Rh", 45, 0.001, true, 0xDEDEDE, 6.0, 6.0);
         registerElement("Ruthenium", "Ru", 44, 0.001, true, 0xD9D9D9, 6.5, 6.0);
@@ -75,14 +85,12 @@ public class PeriodicTable {
         registerElement("Niobium", "Nb", 41, 20.0, true, 0x9090A0, 6.0, 8.0);
         registerElement("Germanium", "Ge", 32, 1.5, true, 0x909090, 6.0, 4.0);
         registerElement("Arsenic", "As", 33, 1.8, true, 0xA0A0A0, 3.5, 2.0);
-        registerElement("Selenium", "Se", 34, 0.05, true, 0xB0B0B0, 2.0, 1.5);
-        registerElement("Bromine", "Br", 35, 2.4, false, 0x903030, 0.1, 0.1);
         registerElement("Rubidium", "Rb", 37, 90.0, true, 0xD0D0D0, 0.3, 0.1);
         registerElement("Cesium", "Cs", 55, 3.0, true, 0xD0D0D0, 0.2, 0.1);
-        registerElement("Radium", "Ra", 88, 0.0000009, true, 0xD0D0D0, 1.5, 1.5);
+        registerElement("Radium", "Ra", 88, 0.0000009, true, 0xD0D0D0, 1.5, 1.5, 15);
         registerElement("Thorium", "Th", 90, 9.6, true, 0xD0D0D0, 3.0, 5.0);
-        registerElement("Protactinium", "Pa", 91, 0.0000014, true, 0xD0D0D0, 5.0, 5.0);
-        registerElement("Uranium", "U", 92, 2.7, true, 0x40B040, 6.0, 7.0);
+        registerElement("Protactinium", "Pa", 91, 0.0000014, true, 0xD0D0D0, 5.0, 5.0, 5);
+        registerElement("Uranium", "U", 92, 2.7, true, 0x40B040, 6.0, 7.0, 10);
     }
 
     public static ElementData getElement(String symbol) {
@@ -96,11 +104,15 @@ public class PeriodicTable {
     public static Map<String, ElementData> getAllMetals() {
         Map<String, ElementData> metals = new HashMap<>();
         for (Map.Entry<String, ElementData> entry : ELEMENTS.entrySet()) {
-            if (entry.getValue().isMetal()) {
+            if (entry.getValue().isMetal() && !VANILLA_METALS.contains(entry.getKey())) {
                 metals.put(entry.getKey(), entry.getValue());
             }
         }
         return metals;
+    }
+
+    public static boolean hasDeepslateOre(String symbol) {
+        return !NO_DEEPSLATE_ORE.contains(symbol);
     }
 }
 

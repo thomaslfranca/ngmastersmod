@@ -9,9 +9,11 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.world.gen.YOffset;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
 import net.minecraft.world.gen.feature.PlacedFeature;
+import net.minecraft.world.gen.placementmodifier.BiomePlacementModifier;
 import net.minecraft.world.gen.placementmodifier.CountPlacementModifier;
 import net.minecraft.world.gen.placementmodifier.HeightRangePlacementModifier;
 import net.minecraft.world.gen.placementmodifier.PlacementModifier;
+import net.minecraft.world.gen.placementmodifier.RarityFilterPlacementModifier;
 import net.minecraft.world.gen.placementmodifier.SquarePlacementModifier;
 import net.minecraft.util.Identifier;
 
@@ -28,62 +30,24 @@ public class ModPlacedFeatures {
         PeriodicTable.getAllMetals().forEach((symbol, element) -> {
             String nameLower = symbol.toLowerCase();
 
-            int veinsPerChunk;
-            YOffset minHeight;
-            YOffset maxHeight;
+            ElementData.OreRarity rarity = element.getRarity();
 
-            switch (element.getRarity()) {
-                case COMMON:
-                    veinsPerChunk = 40;
-                    minHeight = YOffset.fixed(-64);
-                    maxHeight = YOffset.fixed(128);
-                    break;
-                case UNCOMMON:
-                    veinsPerChunk = 30;
-                    minHeight = YOffset.fixed(-64);
-                    maxHeight = YOffset.fixed(100);
-                    break;
-                case RARE:
-                    veinsPerChunk = 20;
-                    minHeight = YOffset.fixed(-64);
-                    maxHeight = YOffset.fixed(80);
-                    break;
-                case VERY_RARE:
-                    veinsPerChunk = 15;
-                    minHeight = YOffset.fixed(-64);
-                    maxHeight = YOffset.fixed(60);
-                    break;
-                case EPIC:
-                    veinsPerChunk = 10;
-                    minHeight = YOffset.fixed(-64);
-                    maxHeight = YOffset.fixed(40);
-                    break;
-                case LEGENDARY:
-                default:
-                    veinsPerChunk = 8;
-                    minHeight = YOffset.fixed(-64);
-                    maxHeight = YOffset.fixed(20);
-                    break;
-            }
+            // Comuns: N veios por chunk. Raros: 1 veio a cada N chunks.
+            PlacementModifier frequency = rarity.getVeinsPerChunk() > 0
+                    ? CountPlacementModifier.of(rarity.getVeinsPerChunk())
+                    : RarityFilterPlacementModifier.of(rarity.getChunksPerVein());
 
-            // Ensure at least one vein for very rare elements, if spawn chance allows
-            if (veinsPerChunk == 0 && element.getRarity().getSpawnChance() > 0) {
-                veinsPerChunk = 1;
-            }
+            // Comuns espalhados por igual; os demais concentrados no meio da faixa (trapézio, como o vanilla)
+            PlacementModifier height = rarity == ElementData.OreRarity.COMMON
+                    ? HeightRangePlacementModifier.uniform(YOffset.fixed(rarity.getMinY()), YOffset.fixed(rarity.getMaxY()))
+                    : HeightRangePlacementModifier.trapezoid(YOffset.fixed(rarity.getMinY()), YOffset.fixed(rarity.getMaxY()));
 
-            // Placed Feature for normal ore
             registerPlacedFeature(context, of(nameLower + "_ore_placed"),
                     ModConfiguredFeatures.of(nameLower + "_ore"),
-                    CountPlacementModifier.of(veinsPerChunk),
+                    frequency,
                     SquarePlacementModifier.of(),
-                    HeightRangePlacementModifier.uniform(minHeight, maxHeight));
-
-            // Placed Feature for deepslate ore
-            registerPlacedFeature(context, of("deepslate_" + nameLower + "_ore_placed"),
-                    ModConfiguredFeatures.of("deepslate_" + nameLower + "_ore"),
-                    CountPlacementModifier.of(veinsPerChunk),
-                    SquarePlacementModifier.of(),
-                    HeightRangePlacementModifier.uniform(YOffset.fixed(-64), YOffset.fixed(-1))); // Deepslate ores always spawn low
+                    height,
+                    BiomePlacementModifier.of());
         });
     }
 

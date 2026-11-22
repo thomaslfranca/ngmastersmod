@@ -11,34 +11,35 @@ public class ModToolMaterial implements ToolMaterial {
         this.element = element;
     }
 
+    // Referência vanilla: ferro 250 usos / 6x / nível 2, diamante 1561 / 8x / nível 3,
+    // netherite 2031 / 9x / nível 4.
+
     @Override
     public int getDurability() {
-        // Durabilidade baseada na tenacidade real (toughness)
-        // Escala: 0.1 (Sódio) ~ 40 usos | 9.5 (Tungstênio) ~ 3800 usos
-        return (int) (element.getToughness() * 400);
+        // Baseada na tenacidade real: Sódio (0.1) ~ 52 usos | Tungstênio (9.5) ~ 1932 usos
+        return (int) (32 + element.getToughness() * 200);
     }
 
     @Override
     public float getMiningSpeedMultiplier() {
-        // Velocidade baseada na dureza Mohs
-        // Escala: 0.5 (Sódio) ~ 2.0x | 8.5 (Crômio) ~ 17.0x
-        return (float) (element.getHardness() * 2.0f + 1.0f);
+        // Baseada na dureza Mohs: Sódio (0.5) ~ 2.5x | Crômio (8.5) ~ 9.7x (teto 10x)
+        return (float) Math.min(10.0, 2.0 + element.getHardness() * 0.9);
     }
 
     @Override
     public float getAttackDamage() {
-        // Dano baseado na dureza do material
-        return (float) (element.getHardness() * 0.7f);
+        // Bônus de dano pela dureza: Crômio ~ 3.8 (netherite é 4.0)
+        return (float) (element.getHardness() * 0.45);
     }
 
     @Override
     public int getMiningLevel() {
-        // Nível de mineração (0=Madeira, 1=Pedra, 2=Ferro, 3=Diamante, 4=Netherite)
-        // Agora baseado na dureza Mohs: < 2: Nível 1 | < 4: Nível 2 | < 6: Nível 3 | > 6: Nível 4
-        if (element.getHardness() < 2.0) return 1;
-        if (element.getHardness() < 4.0) return 2;
-        if (element.getHardness() < 6.0) return 3;
-        return 4;
+        // 0=Madeira, 1=Pedra, 2=Ferro, 3=Diamante. Nenhum metal chega ao nível de netherite.
+        double h = element.getHardness();
+        if (h < 1.5) return 0;   // metais alcalinos moles (Na, K, Rb, Cs)
+        if (h < 3.5) return 1;
+        if (h < 6.0) return 2;
+        return 3;
     }
 
     @Override

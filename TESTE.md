@@ -30,7 +30,7 @@ cd mod
 ./gradlew build
 ```
 
-O arquivo `.jar` será gerado em `build/libs/ngmastersmod-1.0.0.jar`
+O arquivo `.jar` será gerado em `build/libs/ngmastersmod-1.2.1.jar`
 
 ## 3. Executar o Cliente do Minecraft (para desenvolvimento)
 
@@ -46,7 +46,7 @@ Isso vai:
 ## 4. Usar no TLauncher
 
 1. Compile o mod: `./gradlew build`
-2. Copie o arquivo `build/libs/ngmastersmod-1.0.0.jar` para a pasta `mods` do TLauncher
+2. Copie o arquivo `build/libs/ngmastersmod-1.2.1.jar` para a pasta `mods` do TLauncher
 3. Certifique-se de ter o Fabric instalado no TLauncher para a versão 1.20.1
 4. Inicie o jogo pelo TLauncher
 

@@ -1,6 +1,7 @@
 package com.ngmasters.ngmastersmod;
 
 import com.ngmasters.ngmastersmod.block.ModBlocks;
+import com.ngmasters.ngmastersmod.item.ModItemGroups;
 import com.ngmasters.ngmastersmod.item.ModItems;
 import com.ngmasters.ngmastersmod.world.gen.ModWorldGen;
 import net.fabricmc.api.ModInitializer;
@@ -17,6 +18,7 @@ public class NgMastersMod implements ModInitializer {
 
         ModItems.registerModItems();
         ModBlocks.registerModBlocks();
+        ModItemGroups.registerItemGroups();
         ModWorldGen.generateModWorldGen();
 
         LOGGER.info("Tabela Periódica Mod carregado com sucesso!");

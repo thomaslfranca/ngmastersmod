@@ -4,7 +4,7 @@ Um mod para Minecraft Java Edition (Fabric) que adiciona **todos os minérios da
 
 ## 🧪 Características
 
-- **70+ elementos metálicos** da tabela periódica
+- **61 elementos metálicos** da tabela periódica
 - **Raridades realistas** baseadas em dados geológicos reais
 - **Sistema completo de itens**: minérios brutos, lingotes, pepitas e pós
 - **Blocos de minério** em pedra normal e deepslate
@@ -13,14 +13,18 @@ Um mod para Minecraft Java Edition (Fabric) que adiciona **todos os minérios da
 
 ## 📊 Sistema de Raridade
 
-Os minérios são classificados em 6 níveis de raridade baseados na abundância na crosta terrestre:
+Os minérios são classificados em 6 níveis de raridade baseados na abundância na crosta terrestre. A raridade define quantos veios aparecem, o tamanho deles, a faixa de altura e a chance de drop extra:
 
-- **COMMON** (Comum): Abundância ≥ 1000 ppm (ex: Ferro, Alumínio)
-- **UNCOMMON** (Incomum): Abundância ≥ 100 ppm (ex: Titânio, Manganês)
-- **RARE** (Raro): Abundância ≥ 10 ppm (ex: Cobre, Zinco)
-- **VERY_RARE** (Muito Raro): Abundância ≥ 1 ppm (ex: Prata, Ouro)
-- **EPIC** (Épico): Abundância ≥ 0.1 ppm (ex: Platina, Paládio)
-- **LEGENDARY** (Lendário): Abundância < 0.1 ppm (ex: Ródio, Ítrio)
+| Raridade | Abundância | Frequência | Tamanho do veio | Altura (Y) | Drop extra | Exemplos |
+|---|---|---|---|---|---|---|
+| COMMON | ≥ 1000 ppm | 3 por chunk | 8 | -64 a 128 | 5% | Alumínio, Titânio |
+| UNCOMMON | ≥ 100 ppm | 2 por chunk | 6 | -64 a 96 | 10% | Manganês, Bário |
+| RARE | ≥ 10 ppm | 1 por chunk | 5 | -64 a 64 | 15% | Níquel, Zinco |
+| VERY_RARE | ≥ 1 ppm | 1 a cada 2 chunks | 4 | -64 a 32 | 25% | Estanho, Tungstênio |
+| EPIC | ≥ 0.1 ppm | 1 a cada 4 chunks | 3 | -64 a 0 | 50% | Índio, Cádmio |
+| LEGENDARY | < 0.1 ppm | 1 a cada 10 chunks | 3 | -64 a 16 | 100% | Platina, Prata, Ródio |
+
+Os valores ficam no enum `OreRarity` em `ElementData.java`. Ferro, cobre e ouro não são adicionados, porque o jogo já tem esses minérios.
 
 ## 🛠️ Requisitos
 
@@ -108,3 +112,12 @@ MIT
 
 - Dados de abundância baseados em dados geológicos da crosta terrestre
 - Mod desenvolvido para Minecraft Java Edition com Fabric
+
+## 🧰 Scripts de texturas
+
+Rode os scripts **a partir da raiz do projeto** (os caminhos são relativos a ela):
+
+- `scripts/sync_textures.py`: copia as texturas feitas à mão de `textures_true/` para o mod. Roda sozinho em todo build.
+- `scripts/generate_textures.py`: gera as texturas que faltam, tingindo o modelo `scripts/templates/raw_ore_clean.png` com a cor de cada elemento.
+- `scripts/clean_template.py`: remove o fundo de `raw_ore.png` para criar o modelo limpo.
+- `scripts/debug/`: scripts avulsos de análise e checagem de imagens.

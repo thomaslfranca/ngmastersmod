@@ -3,7 +3,6 @@ package com.ngmasters.ngmastersmod.world.gen;
 import com.ngmasters.ngmastersmod.NgMastersMod;
 import com.ngmasters.ngmastersmod.block.ModBlocks;
 import com.ngmasters.ngmastersmod.element.PeriodicTable;
-import com.ngmasters.ngmastersmod.element.ElementData.OreRarity;
 import net.minecraft.registry.Registerable;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -16,6 +15,7 @@ import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FeatureConfig;
 import net.minecraft.world.gen.feature.OreFeatureConfig;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ModConfiguredFeatures {
@@ -32,41 +32,16 @@ public class ModConfiguredFeatures {
     public static void bootstrap(Registerable<ConfiguredFeature<?, ?>> context) {
         PeriodicTable.getAllMetals().forEach((symbol, element) -> {
             String nameLower = symbol.toLowerCase();
-            int veinSize;
+            int veinSize = element.getRarity().getVeinSize();
 
-            switch (element.getRarity()) {
-                case COMMON:
-                    veinSize = 9;
-                    break;
-                case UNCOMMON:
-                    veinSize = 7;
-                    break;
-                case RARE:
-                    veinSize = 5;
-                    break;
-                case VERY_RARE:
-                    veinSize = 3;
-                    break;
-                case EPIC:
-                    veinSize = 2;
-                    break;
-                case LEGENDARY:
-                default:
-                    veinSize = 1;
-                    break;
+            // Um único veio que vira minério de pedra ou de deepslate conforme o bloco substituído
+            // (igual ao vanilla). Sem variante deepslate, o veio só aparece em pedra.
+            List<OreFeatureConfig.Target> targets = new ArrayList<>();
+            targets.add(OreFeatureConfig.createTarget(STONE_REPLACEABLES, ModBlocks.getOreBlock(symbol).getDefaultState()));
+            if (PeriodicTable.hasDeepslateOre(symbol)) {
+                targets.add(OreFeatureConfig.createTarget(DEEPSLATE_REPLACEABLES, ModBlocks.getDeepslateOreBlock(symbol).getDefaultState()));
             }
-
-            // Normal Ore
-            List<OreFeatureConfig.Target> overworldOre = List.of(
-                    OreFeatureConfig.createTarget(STONE_REPLACEABLES, ModBlocks.getOreBlock(symbol).getDefaultState())
-            );
-            registerConfiguredFeature(context, of(nameLower + "_ore"), Feature.ORE, new OreFeatureConfig(overworldOre, veinSize));
-
-            // Deepslate Ore
-            List<OreFeatureConfig.Target> deepslateOre = List.of(
-                    OreFeatureConfig.createTarget(DEEPSLATE_REPLACEABLES, ModBlocks.getDeepslateOreBlock(symbol).getDefaultState())
-            );
-            registerConfiguredFeature(context, of("deepslate_" + nameLower + "_ore"), Feature.ORE, new OreFeatureConfig(deepslateOre, veinSize));
+            registerConfiguredFeature(context, of(nameLower + "_ore"), Feature.ORE, new OreFeatureConfig(targets, veinSize));
         });
     }
 

@@ -32,7 +32,7 @@ public class ModEnglishLanguageProvider extends FabricLanguageProvider {
 
             // Blocks
             translationBuilder.add(ModBlocks.getOreBlock(symbol), nameWithSymbol + " Ore");
-            translationBuilder.add(ModBlocks.getDeepslateOreBlock(symbol), "Deepslate " + nameWithSymbol + " Ore");
+            if (ModBlocks.getDeepslateOreBlock(symbol) != null) translationBuilder.add(ModBlocks.getDeepslateOreBlock(symbol), "Deepslate " + nameWithSymbol + " Ore");
             translationBuilder.add(ModBlocks.getRawOreBlock(symbol), "Raw " + nameWithSymbol + " Block");
             translationBuilder.add(ModBlocks.getMetalBlock(symbol), nameWithSymbol + " Block");
         });

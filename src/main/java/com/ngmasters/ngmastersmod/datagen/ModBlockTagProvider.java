@@ -24,16 +24,24 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
             Block raw = ModBlocks.getRawOreBlock(symbol);
             Block metal = ModBlocks.getMetalBlock(symbol);
 
-            getOrCreateTagBuilder(BlockTags.PICKAXE_MINEABLE)
-                    .add(ore).add(deepslate).add(raw).add(metal);
+            var pickaxeMineable = getOrCreateTagBuilder(BlockTags.PICKAXE_MINEABLE)
+                    .add(ore).add(raw).add(metal);
+            if (deepslate != null) {
+                pickaxeMineable.add(deepslate);
+            }
 
-            // Requisitos baseados na raridade
             int rarityIndex = element.getRarity().ordinal();
-            
-            if (rarityIndex >= 2) { // RARE, VERY_RARE, EPIC, LEGENDARY
-                getOrCreateTagBuilder(BlockTags.NEEDS_IRON_TOOL).add(ore).add(deepslate);
-            } else { // COMMON e UNCOMMON
-                getOrCreateTagBuilder(BlockTags.NEEDS_STONE_TOOL).add(ore).add(deepslate);
+
+            if (rarityIndex >= 2) {
+                var ironTool = getOrCreateTagBuilder(BlockTags.NEEDS_IRON_TOOL).add(ore);
+                if (deepslate != null) {
+                    ironTool.add(deepslate);
+                }
+            } else {
+                var stoneTool = getOrCreateTagBuilder(BlockTags.NEEDS_STONE_TOOL).add(ore);
+                if (deepslate != null) {
+                    stoneTool.add(deepslate);
+                }
             }
         });
     }

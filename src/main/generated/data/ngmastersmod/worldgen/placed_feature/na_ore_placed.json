@@ -3,7 +3,7 @@
   "placement": [
     {
       "type": "minecraft:count",
-      "count": 40
+      "count": 3
     },
     {
       "type": "minecraft:in_square"
@@ -19,6 +19,9 @@
           "absolute": -64
         }
       }
+    },
+    {
+      "type": "minecraft:biome"
     }
   ]
 }

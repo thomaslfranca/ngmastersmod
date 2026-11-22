@@ -2,8 +2,8 @@
   "feature": "ngmastersmod:sb_ore",
   "placement": [
     {
-      "type": "minecraft:count",
-      "count": 10
+      "type": "minecraft:rarity_filter",
+      "chance": 4
     },
     {
       "type": "minecraft:in_square"
@@ -11,14 +11,17 @@
     {
       "type": "minecraft:height_range",
       "height": {
-        "type": "minecraft:uniform",
+        "type": "minecraft:trapezoid",
         "max_inclusive": {
-          "absolute": 40
+          "absolute": 0
         },
         "min_inclusive": {
           "absolute": -64
         }
       }
+    },
+    {
+      "type": "minecraft:biome"
     }
   ]
 }

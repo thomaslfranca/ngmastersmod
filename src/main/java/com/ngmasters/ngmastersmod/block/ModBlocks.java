@@ -3,9 +3,11 @@ package com.ngmasters.ngmastersmod.block;
 import com.ngmasters.ngmastersmod.NgMastersMod;
 import com.ngmasters.ngmastersmod.element.ElementData;
 import com.ngmasters.ngmastersmod.element.PeriodicTable;
+import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.item.BlockItem;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
@@ -39,13 +41,18 @@ public class ModBlocks {
         Block oreBlock = Registry.register(Registries.BLOCK,
             new Identifier(NgMastersMod.MOD_ID, nameLower + "_ore"),
             new Block(FabricBlockSettings.copyOf(Blocks.STONE)
-                .strength(1.5f, 3.0f)));
+                .strength(1.5f, 3.0f)
+                .luminance(state -> element.getLuminance())));
 
-        // Bloco de minério em deepslate
-        Block deepslateOreBlock = Registry.register(Registries.BLOCK,
-            new Identifier(NgMastersMod.MOD_ID, "deepslate_" + nameLower + "_ore"),
-            new Block(FabricBlockSettings.copyOf(Blocks.DEEPSLATE)
-                .strength(3.0f, 3.0f)));
+        // Bloco de minério em deepslate (opcional por elemento)
+        Block deepslateOreBlock = null;
+        if (PeriodicTable.hasDeepslateOre(symbol)) {
+            deepslateOreBlock = Registry.register(Registries.BLOCK,
+                new Identifier(NgMastersMod.MOD_ID, "deepslate_" + nameLower + "_ore"),
+                new Block(FabricBlockSettings.copyOf(Blocks.DEEPSLATE)
+                    .strength(3.0f, 3.0f)
+                    .luminance(state -> element.getLuminance())));
+        }
 
         // Bloco de minério bruto
         Block rawOreBlock = Registry.register(Registries.BLOCK,
@@ -59,10 +66,23 @@ public class ModBlocks {
             new Block(FabricBlockSettings.copyOf(Blocks.IRON_BLOCK)
                 .strength(5.0f, 6.0f)));
 
+        registerBlockItem(oreBlock, nameLower + "_ore");
+        if (PeriodicTable.hasDeepslateOre(symbol)) {
+            registerBlockItem(deepslateOreBlock, "deepslate_" + nameLower + "_ore");
+            DEEPSLATE_ORE_BLOCKS.put(symbol, deepslateOreBlock);
+        }
+        registerBlockItem(rawOreBlock, "raw_" + nameLower + "_block");
+        registerBlockItem(metalBlock, nameLower + "_block");
+
         ORE_BLOCKS.put(symbol, oreBlock);
-        DEEPSLATE_ORE_BLOCKS.put(symbol, deepslateOreBlock);
         RAW_ORE_BLOCKS.put(symbol, rawOreBlock);
         METAL_BLOCKS.put(symbol, metalBlock);
+    }
+
+    private static void registerBlockItem(Block block, String name) {
+        Registry.register(Registries.ITEM,
+                new Identifier(NgMastersMod.MOD_ID, name),
+                new BlockItem(block, new FabricItemSettings()));
     }
 
     public static Block getOreBlock(String symbol) {
