@@ -2,6 +2,8 @@
 
 Ferramenta separada do mod (não entra no build nem no jar).
 
+**Online:** https://thomaslfranca.github.io/ngmastersmod/gerador_texturas/ (sem gravar arquivos).
+
 **Para usar, veja [COMO_USAR.md](COMO_USAR.md)** (passo a passo simples). Atalho:
 
 ```bash

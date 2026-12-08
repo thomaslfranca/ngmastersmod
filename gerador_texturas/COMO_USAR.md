@@ -2,6 +2,13 @@
 
 ## Abrir
 
+**Online (de qualquer computador):** https://thomaslfranca.github.io/ngmastersmod/gerador_texturas/
+
+Ali tudo funciona, menos gravar arquivos: "guardar como exemplo" e "Salvar no arquivo" não aparecem
+(use **Baixar PNG**). As suas texturas que aparecem online são as do último push.
+
+**No seu computador (com salvar direto nos arquivos):**
+
 No terminal, na pasta do mod:
 
 ```bash

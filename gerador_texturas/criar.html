@@ -95,6 +95,7 @@
   <h1>Criar Texturas 16×16</h1>
   <span>Forma e cores tiradas de fotos reais; luz e sombra no estilo das suas texturas.</span>
   <a href="gerador.html">só recolorir um molde →</a>
+  <span id="avisoOnline" hidden style="color:var(--aviso)">Versão online: tudo funciona, menos gravar arquivos (use Baixar PNG). Para salvar direto nas texturas do mod, rode no seu computador: ./gerador_texturas/abrir.sh</span>
 </header>
 <main>
   <div class="coluna">
@@ -911,7 +912,10 @@ function pintar(canvas, grade, paletas) {
 
 // ================================================================ interface: fotos
 const $ = id => document.getElementById(id);
-const PROXY = u => "/imagem?url=" + encodeURIComponent(u);
+// No seu computador (servidor.py) as fotos passam pelo servidor. Publicado no GitHub Pages não
+// há servidor: a página busca direto na Wikipédia/Commons e lê imagens de sites que permitem.
+const COM_SERVIDOR = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+const PROXY = u => COM_SERVIDOR ? "/imagem?url=" + encodeURIComponent(u) : u;
 
 function addFoto(src, nome) {
   const f = { id: ++idFoto, nome: nome || "foto", src, on: true, dados: null, erro: "" };
@@ -920,11 +924,12 @@ function addFoto(src, nome) {
   const img = new Image();
   img.onload = () => {
     try { f.dados = analisarFoto(img); }
-    catch (e) { f.erro = "não consegui ler os pixels (" + e.message + ")"; }
+    catch (e) { f.erro = COM_SERVIDOR ? "não consegui ler os pixels (" + e.message + ")" : "esse site não deixa ler a imagem; salve a foto no computador e arraste"; }
     montarFotos();
     if (f.dados) { usarCoresDaFoto(f); gerar(); }
   };
   img.onerror = () => { f.erro = "não abriu essa imagem (o site pode ter bloqueado; tente outra ou salve no computador e arraste)"; montarFotos(); };
+  if (/^https?:/.test(src) && !COM_SERVIDOR) img.crossOrigin = "anonymous";  // pede licença para ler os pixels
   img.src = src;
 }
 // foto nova: o seletor de cor principal vira a média das fotos em uso; se a foto tem mancha,
@@ -1013,11 +1018,13 @@ $("buscar").onclick = async () => {
   box.innerHTML = `<span class="info" style="grid-column:1/-1">buscando…</span>`;
   try {
     const el = ELEMENTOS.find(e => e.simbolo === $("elemento").value);
-    const j = await (await fetch("/buscar?q=" + encodeURIComponent(q) + (el ? "&elemento=" + encodeURIComponent(el.nome) : ""))).json();
+    const j = COM_SERVIDOR ? await (await fetch("/buscar?q=" + encodeURIComponent(q) + (el ? "&elemento=" + encodeURIComponent(el.nome) : ""))).json()
+      : await buscarDireto(q, el ? el.nome : "");
     if (!j.ok) throw new Error(j.erro);
     box.innerHTML = j.fotos.length ? "" : `<span class="info" style="grid-column:1/-1">nada encontrado; tente outras palavras (em inglês)</span>`;
     j.fotos.forEach(r => {
       const img = document.createElement("img");
+      if (!COM_SERVIDOR) img.crossOrigin = "anonymous";
       img.src = PROXY(r.url); img.title = r.titulo + "\n(clique para usar)"; img.loading = "lazy"; img.onerror = () => img.remove();
       img.onclick = () => { addFoto(PROXY(r.url), r.titulo); img.style.opacity = 0.3; };
       box.append(img);
@@ -1026,6 +1033,23 @@ $("buscar").onclick = async () => {
     box.innerHTML = `<span class="info" style="grid-column:1/-1">a busca falhou: ${e.message || "o servidor está ligado?"}</span>`;
   }
 };
+// a mesma busca do servidor.py, feita pela própria página (as APIs aceitam com origin=*)
+async function buscarDireto(termo, elemento) {
+  const api = (base, params) => fetch(base + "?" + new URLSearchParams({ ...params, format: "json", origin: "*" })).then(r => r.json());
+  const fotos = [];
+  if (elemento) {
+    try {
+      const d = await api("https://en.wikipedia.org/w/api.php", { action: "query", titles: elemento, redirects: 1, prop: "pageimages", piprop: "thumbnail|name", pithumbsize: 500 });
+      Object.values(d.query?.pages || {}).forEach(p => { if (p.thumbnail) fotos.push({ titulo: "Wikipédia: " + (p.pageimage || elemento), url: p.thumbnail.source }); });
+    } catch { /* sem a Wikipédia, segue só com o Commons */ }
+  }
+  const d = await api("https://commons.wikimedia.org/w/api.php", { action: "query", generator: "search", gsrsearch: termo + " filetype:bitmap", gsrnamespace: 6, gsrlimit: 30, prop: "imageinfo", iiprop: "url|mime", iiurlwidth: 500 });
+  Object.values(d.query?.pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0)).forEach(p => {
+    const info = (p.imageinfo || [{}])[0];
+    if (["image/jpeg", "image/png", "image/webp"].includes(info.mime) && info.thumburl) fotos.push({ titulo: p.title.replace(/^File:/, ""), url: info.thumburl });
+  });
+  return { ok: true, fotos };
+}
 $("busca").onkeydown = e => { if (e.key === "Enter") $("buscar").click(); };
 
 // ================================================================ interface: gerar
@@ -1277,7 +1301,7 @@ function podePerderEdicao() {
 function modoEditor() {
   const m = ed.molde;
   $("edTitulo").textContent = m ? "Editando: " + m.nome : "Editor de pixels";
-  $("salvarMolde").hidden = !m;
+  $("salvarMolde").hidden = !m || !COM_SERVIDOR;
   $("descartarEdicao").textContent = m ? "voltar ao arquivo" : "descartar edição";
   $("descartarEdicao").title = m ? "Desfaz tudo que não foi salvo" : "Volta para a textura como o gerador fez";
 }
@@ -1363,7 +1387,8 @@ function carregarMolde(m) {
   ed.px = new Uint8ClampedArray(1024);
   m.mapa.forEach((r, y) => r.forEach((k, x) => { if (k >= 0) ed.px.set([...hexRgb(m.cores[k]), 255], (y * 16 + x) * 4); }));
   ed.antes = []; ed.depois = [];
-  $("infoEditor").textContent = "sua textura: as mudanças só vão para o arquivo ao clicar em Salvar no arquivo";
+  $("infoEditor").textContent = COM_SERVIDOR ? "sua textura: as mudanças só vão para o arquivo ao clicar em Salvar no arquivo"
+    : "versão online: não grava no arquivo; use Baixar PNG e coloque o arquivo no lugar do antigo";
   atualizarEditor();
 }
 function abrirMoldeNoEditor(nome) {
@@ -1528,6 +1553,12 @@ $("baixarEditor").onclick = () => {
   a.href = pngDoEditor();
   a.click();
 };
+
+// versão online (GitHub Pages): sem servidor, não dá para gravar arquivos
+if (!COM_SERVIDOR) {
+  $("guardar").hidden = true;
+  $("avisoOnline").hidden = false;
+}
 
 // começa com todos os brutos ligados
 MOLDES.filter(m => m.tipo === "bruto" && !m.nome.startsWith("Salt")).forEach(m => ligados.add(m.nome));
