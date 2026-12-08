@@ -30,3 +30,6 @@ logs/
 eclipse/
 .gradle/
 
+
+## Gerador de texturas: cópias automáticas das texturas antes de salvar
+gerador_texturas/backup/
