@@ -1,0 +1,1541 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Criar Texturas</title>
+<style>
+  :root { --bg:#1e1f22; --painel:#2a2c30; --borda:#3a3d42; --texto:#e6e6e6; --fraco:#9aa0a6; --destaque:#7fb069; --aviso:#e0b04a; --slot:#8b8b8b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--texto); font:14px/1.4 system-ui, sans-serif; }
+  header { padding:10px 16px; border-bottom:1px solid var(--borda); display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; }
+  header a { color:var(--destaque); }
+  header span { color:var(--fraco); }
+  main { display:grid; grid-template-columns:330px 1fr 320px; gap:12px; padding:12px; }
+  @media (max-width:1000px) { main { grid-template-columns:1fr; } }
+  .coluna { display:flex; flex-direction:column; gap:12px; min-width:0; }
+  section { background:var(--painel); border:1px solid var(--borda); border-radius:8px; padding:12px; min-width:0; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--fraco); margin:0 0 8px; }
+  h2 b { color:var(--destaque); }
+  button, select, input[type=text] { background:#33363b; color:var(--texto); border:1px solid var(--borda); border-radius:6px; padding:5px 9px; font:inherit; }
+  button { cursor:pointer; }
+  button.principal { background:var(--destaque); color:#13200c; border-color:var(--destaque); font-weight:600; }
+  .soltar { border:2px dashed var(--borda); border-radius:8px; padding:14px 10px; text-align:center; color:var(--fraco); font-size:13px; }
+  .soltar.sobre { border-color:var(--destaque); color:var(--texto); background:#2f3a2a; }
+  .linhaForm { display:flex; gap:6px; margin-top:8px; }
+  .linhaForm input { flex:1; min-width:0; }
+  .resultados { display:grid; grid-template-columns:repeat(4, 1fr); gap:4px; margin-top:8px; max-height:220px; overflow:auto; }
+  .resultados img { display:block; min-width:0; width:100%; aspect-ratio:1; object-fit:cover; border-radius:4px; cursor:pointer; border:2px solid transparent; background:#33363b; }
+  .resultados img:hover { border-color:var(--destaque); }
+  .fotos { display:flex; flex-direction:column; gap:6px; margin-top:10px; }
+  .foto { display:flex; gap:6px; align-items:center; background:#33363b; border:2px solid transparent; border-radius:6px; padding:4px; cursor:pointer; opacity:.45; }
+  .foto.on { border-color:var(--destaque); opacity:1; }
+  .foto img, .foto canvas { width:48px; height:48px; object-fit:contain; border-radius:3px; background:repeating-conic-gradient(#3a3d42 0 25%, #2f3236 0 50%) 0 0/12px 12px; }
+  .foto canvas.px { image-rendering:pixelated; }
+  .foto .txt { flex:1; min-width:0; font-size:11px; color:var(--fraco); }
+  .foto .txt b { display:block; color:var(--texto); font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .foto .txt .alerta { color:var(--aviso); }
+  .cores { display:inline-flex; gap:2px; vertical-align:middle; }
+  .cores i { width:10px; height:10px; border-radius:2px; display:inline-block; }
+  .foto .x { padding:2px 7px; }
+  .exemplos { display:grid; grid-template-columns:repeat(auto-fill, minmax(56px,1fr)); gap:6px; max-height:34vh; overflow:auto; }
+  .ex { background:#33363b; border:2px solid transparent; border-radius:6px; padding:4px; cursor:pointer; text-align:center; opacity:.45; }
+  .ex.on { border-color:var(--destaque); opacity:1; }
+  .ex { position:relative; }
+  .ex canvas { width:40px; height:40px; image-rendering:pixelated; }
+  .ex .lapis { position:absolute; top:1px; right:1px; padding:0 4px; font-size:11px; line-height:16px; opacity:0; }
+  .ex:hover .lapis { opacity:1; }
+  .ex div { font-size:10px; color:var(--fraco); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .candidatos { display:grid; grid-template-columns:repeat(auto-fill, minmax(88px,1fr)); gap:8px; }
+  .candidatos canvas { width:100%; aspect-ratio:1; image-rendering:pixelated; background:#33363b; border-radius:6px; cursor:pointer; border:2px solid transparent; }
+  .candidatos canvas.sel { border-color:var(--destaque); }
+  .barra { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+  .previas { display:flex; gap:16px; align-items:flex-end; flex-wrap:wrap; }
+  .previas figure { margin:0; text-align:center; color:var(--fraco); font-size:12px; }
+  canvas.grande { width:224px; height:224px; image-rendering:pixelated; background:repeating-conic-gradient(#3a3d42 0 25%, #2f3236 0 50%) 0 0/28px 28px; border-radius:4px; }
+  .slot { width:72px; height:72px; background:var(--slot); border:4px solid; border-color:#373737 #fff #fff #373737; display:grid; place-items:center; }
+  .slot canvas { width:48px; height:48px; image-rendering:pixelated; }
+  label.linha { display:grid; grid-template-columns:110px 1fr 42px; align-items:center; gap:6px; font-size:12px; color:var(--fraco); margin:4px 0; }
+  input[type=range] { width:100%; }
+  input[type=color] { width:40px; height:26px; border:none; background:none; padding:0; }
+  .info { color:var(--fraco); font-size:12px; margin-top:6px; }
+  .acoes { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; align-items:center; }
+  .acoes input { flex:1; min-width:150px; }
+  .mancha { display:grid; grid-template-columns:40px auto 40px auto 40px auto 40px auto; gap:4px; align-items:center; font-size:12px; color:var(--fraco); margin:4px 0; }
+  .mancha input[type=number] { width:100%; box-sizing:border-box; background:#33363b; color:var(--texto); border:1px solid var(--borda); border-radius:6px; padding:3px 4px; font:inherit; }
+  .mancha button { padding:2px 7px; }
+  .peca { display:grid; grid-template-columns:14px auto 46px auto 64px auto auto 24px; gap:4px; align-items:center; font-size:12px; color:var(--fraco); margin:4px 0; }
+  .peca input[type=number], .peca select { width:100%; background:#33363b; color:var(--texto); border:1px solid var(--borda); border-radius:6px; padding:3px 4px; font:inherit; }
+  .peca input[type=color] { width:28px; height:22px; padding:0; border:none; background:none; }
+  .peca input[type=color]:disabled { opacity:.3; }
+  .peca button { padding:2px 7px; }
+  hr { border:none; border-top:1px solid var(--borda); margin:12px 0; }
+  /* editor de pixels: vira uma 4ª coluna quando aberto (ou uma linha embaixo, em tela menor) */
+  main.comEditor { grid-template-columns:330px 1fr 320px 452px; }
+  @media (max-width:1560px) { main.comEditor { grid-template-columns:330px 1fr 320px; } main.comEditor #editor { grid-column:1 / -1; } }
+  @media (max-width:1000px) { main.comEditor { grid-template-columns:1fr; } }
+  #editor[hidden] { display:none; }
+  #editor .topo { display:flex; justify-content:space-between; align-items:center; }
+  #editor .ferramentas { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:8px; }
+  #editor .ferramentas button { padding:4px 7px; font-size:13px; }
+  #editor .ferramentas button.on { background:var(--destaque); color:#13200c; border-color:var(--destaque); }
+  #tela { width:400px; height:400px; max-width:100%; aspect-ratio:1; cursor:crosshair; touch-action:none; border-radius:4px; display:block; }
+  #editor .corAtual { display:flex; gap:8px; align-items:center; margin:10px 0 6px; font-size:12px; color:var(--fraco); }
+  #editor .corAtual input[type=color] { width:44px; height:30px; }
+  #editor code { color:var(--texto); }
+  .amostras { display:flex; flex-wrap:wrap; gap:3px; margin:4px 0 8px; }
+  .amostras i { width:22px; height:22px; border-radius:3px; cursor:pointer; border:2px solid #0000; outline:1px solid #0006; }
+  .amostras i.on { border-color:#fff; }
+  #editor .subtitulo { font-size:11px; color:var(--fraco); text-transform:uppercase; letter-spacing:.05em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Criar Texturas 16×16</h1>
+  <span>Forma e cores tiradas de fotos reais; luz e sombra no estilo das suas texturas.</span>
+  <a href="gerador.html">só recolorir um molde →</a>
+</header>
+<main>
+  <div class="coluna">
+    <section>
+      <h2><b>1.</b> Fotos do elemento</h2>
+      <div class="barra" style="margin:0 0 8px">
+        <select id="elemento" style="flex:1"></select>
+      </div>
+      <div class="soltar" id="soltar">
+        Arraste fotos para cá (do Google ou de uma pasta)<br>ou cole com <b>Ctrl+V</b><br>
+        <button id="escolherArq" style="margin-top:6px">escolher do computador</button>
+        <input type="file" id="arquivo" accept="image/*" multiple hidden>
+      </div>
+      <div class="linhaForm"><input type="text" id="link" placeholder="ou cole o link de uma imagem"><button id="usarLink">usar</button></div>
+      <div class="linhaForm"><input type="text" id="busca" placeholder="buscar no Wikimedia (ex.: nickel element)"><button id="buscar">buscar</button></div>
+      <div class="info" id="infoFotos">A foto é a referência principal: dela saem a forma, as cores e as manchas.</div>
+      <div class="resultados" id="resultados"></div>
+      <div class="fotos" id="fotos"></div>
+    </section>
+    <section>
+      <h2><b>2.</b> Estilo: aprender com</h2>
+      <div class="info" style="margin:0 0 8px">Estas são as suas texturas. O gerador copia o jeito de luz e sombra das que estão com <b style="color:var(--destaque)">borda verde</b> (e, sem foto, a forma também). Clique numa para tirar ou colocar de volta; o <b>✎</b> no canto abre ela no editor.</div>
+      <div class="exemplos" id="exemplos"></div>
+    </section>
+  </div>
+
+  <section>
+    <h2><b>3.</b> Gerar e escolher</h2>
+    <div class="barra">
+      <button class="principal" id="gerar">Gerar novas</button>
+      <span class="info" id="infoGerar"></span>
+    </div>
+    <div class="candidatos" id="candidatos"></div>
+    <hr>
+    <h2>Escolhida</h2>
+    <div class="previas">
+      <figure><canvas class="grande" id="grande" width="16" height="16"></canvas><figcaption>ampliada</figcaption></figure>
+      <figure><div class="slot"><canvas id="slot" width="16" height="16"></canvas></div><figcaption>no inventário</figcaption></figure>
+      <figure><canvas id="real" width="16" height="16"></canvas><figcaption>1×</figcaption></figure>
+    </div>
+    <div class="acoes">
+      <button id="variarForma">mesma forma, outro sombreado</button>
+      <button id="variarCor">mesma forma, outra cor</button>
+      <button id="abrirEditor" title="Abre o editor de pixels ao lado para retocar a textura escolhida">✎ editar pixels</button>
+    </div>
+    <div class="acoes">
+      <input type="text" id="nome" placeholder="nome do arquivo">
+      <button class="principal" id="baixar">Baixar PNG</button>
+      <button id="guardar" title="Salva em fontes_extra/ e passa a ser usada como exemplo de estilo">Gostei: guardar como exemplo</button>
+    </div>
+    <div class="info" id="infoSalvar"></div>
+  </section>
+
+  <section>
+    <h2>Foto</h2>
+    <label class="linha" title="0 = só o estilo das suas texturas; 1 = segue bem a luz e as manchas da foto">seguir a foto<input type="range" id="forca" min="0" max="1" step="0.05" value="0.7"><span></span></label>
+    <label class="linha" title="Quanto o contorno da foto vira uma forma de lados retos">lados retos<input type="range" id="angulos" min="0" max="1" step="0.05" value="0.5"><span></span></label>
+    <label class="linha" title="Quanto as variações podem girar a forma da foto">girar<input type="range" id="giro" min="0" max="1" step="0.05" value="0.35"><span></span></label>
+    <hr>
+    <h2>Forma</h2>
+    <label class="linha">irregularidade<input type="range" id="irreg" min="0" max="0.4" step="0.02" value="0.15"><span></span></label>
+    <label class="linha" title="Quando não há foto em uso">sem foto, forma de<select id="formaSemFoto" style="grid-column:2 / 4"><option value="estilo">das texturas marcadas</option><option value="inventada">inventada</option></select></label>
+    <label class="linha" title="Só para formas inventadas">inclinação<input type="range" id="inclin" min="-1" max="0.4" step="0.05" value="-0.35"><span></span></label>
+    <hr>
+    <h2>Peças</h2>
+    <div class="info" style="margin:0 0 6px">Cada linha é um pedaço da pedra. A 1ª é a principal; as outras ficam na frente dela.
+      <b>pixels</b>: tamanho do pedaço (as suas texturas têm 120 a 165 no total). <b>borda</b>: 2 cores (clara em cima/esquerda,
+      escura embaixo/direita) ou 1 cor só. Marque <b>cor própria</b> para escolher a cor da borda; sem marcar, usa os tons escuros da cor principal.</div>
+    <div id="pecas"></div>
+    <button id="addPeca" style="margin-top:6px">+ outra peça</button>
+    <hr>
+    <h2>Cor</h2>
+    <label class="linha" title="Sem foto, é a cor usada. Com foto, a cor vem da foto">cor principal<input type="color" id="cor1" value="#a08a6e"><span></span></label>
+    <label class="linha" title="Quanto cada opção pode fugir um pouco da cor escolhida">variar a cor<input type="range" id="variacaoCor" min="0" max="1" step="0.05" value="0.4"><span></span></label>
+    <label class="linha" title="Quantas cores diferentes o miolo da pedra usa (fora a borda). 6 = todas">tons da cor<input type="range" id="tonsPrincipal" min="2" max="6" step="1" value="6"><span></span></label>
+    <label class="linha" title="Negativo = mais pixels escuros; positivo = mais pixels claros; 0 = como nas suas texturas">mais escuro / mais claro<input type="range" id="claro" min="-1" max="1" step="0.1" value="0"><span></span></label>
+    <label class="linha">contraste<input type="range" id="contraste" min="0.6" max="1.4" step="0.05" value="1"><span></span></label>
+    <label class="linha" title="Sombra puxa para o azul e brilho para o amarelo">sombra fria / brilho quente<input type="range" id="desvio" min="0" max="1" step="0.05" value="0.3"><span></span></label>
+    <hr>
+    <h2>Manchas (impurezas)</h2>
+    <div class="info" style="margin:0 0 6px">Cada linha é um tipo de mancha, com a sua cor. <b>quantas</b>: quantas manchas desse tipo; <b>tamanho</b>: pixels de cada uma (varia até 2 para mais ou para menos); <b>tons</b>: quantas cores a mancha usa no degradê diagonal (1 = lisa, até 5). Quantas = 0 desliga.</div>
+    <div id="manchas"></div>
+    <button id="addMancha" style="margin-top:6px">+ outro tipo de mancha</button>
+  </section>
+  <section id="editor" hidden>
+    <div class="topo"><h2 style="margin:0" id="edTitulo">Editor de pixels</h2><button id="fecharEditor" title="fechar (a edição fica guardada)">×</button></div>
+    <div class="info" style="margin:4px 0 8px">Edita a textura escolhida. As mudanças já valem para baixar e guardar.
+      Botão direito = pegar a cor do pixel. Atalhos: <b>B</b> pincel, <b>E</b> borracha, <b>I</b> conta-gotas, <b>G</b> balde, <b>Ctrl+Z</b> / <b>Ctrl+Y</b>.</div>
+    <div class="ferramentas">
+      <button data-ferr="pincel" class="on">✎ pincel</button>
+      <button data-ferr="borracha">⌫ borracha</button>
+      <button data-ferr="conta">⊙ conta-gotas</button>
+      <button data-ferr="balde" title="pinta a área da mesma cor; com Shift, troca essa cor na textura inteira">▣ balde</button>
+      <span style="flex:1"></span>
+      <button id="desfazer" title="Ctrl+Z">↶</button>
+      <button id="refazer" title="Ctrl+Y">↷</button>
+    </div>
+    <canvas id="tela" width="400" height="400"></canvas>
+    <div class="corAtual">cor<input type="color" id="corPincel" value="#7a6a55"><code id="hexPincel">#7a6a55</code>
+      <label style="margin-left:auto"><input type="checkbox" id="mostrarGrade" checked> grade</label></div>
+    <div class="subtitulo">cores da textura</div>
+    <div class="amostras" id="amostrasTextura"></div>
+    <div class="subtitulo">usadas agora há pouco</div>
+    <div class="amostras" id="amostrasRecentes"></div>
+    <div class="previas">
+      <figure><div class="slot"><canvas id="edSlot" width="16" height="16"></canvas></div><figcaption>no inventário</figcaption></figure>
+      <figure><canvas id="edReal" width="16" height="16"></canvas><figcaption>1×</figcaption></figure>
+    </div>
+    <div class="acoes">
+      <button id="descartarEdicao" title="Volta para a textura como o gerador fez">descartar edição</button>
+      <button class="principal" id="salvarMolde" hidden title="Grava por cima do arquivo da sua textura (a versão antiga fica em gerador_texturas/backup/)">Salvar no arquivo</button>
+      <button id="baixarEditor">Baixar PNG</button>
+    </div>
+    <div class="info" id="infoEditor"></div>
+  </section>
+</main>
+
+<script src="moldes.js"></script>
+<script>
+"use strict";
+// ================================================================ cor (OKLab)
+const lin = c => (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+const gam = c => c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgbHex = r => "#" + r.map(v => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("");
+function rgbLab([r, g, b]) {
+  r = lin(r); g = lin(g); b = lin(b);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+          1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+          0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+}
+function labLin([L, a, b]) {
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+  return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+          -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+          -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s];
+}
+const lch = lab => [lab[0], Math.hypot(lab[1], lab[2]), (Math.atan2(lab[2], lab[1]) * 180 / Math.PI + 360) % 360];
+function lchRgb([L, C, h]) {
+  L = Math.min(1, Math.max(0, L));
+  for (let i = 0; i < 24; i++) {
+    const r = labLin([L, C * Math.cos(h * Math.PI / 180), C * Math.sin(h * Math.PI / 180)]);
+    if (r.every(v => v >= -0.0005 && v <= 1.0005)) return r.map(v => gam(Math.min(1, Math.max(0, v))) * 255);
+    C *= 0.85;
+  }
+  return labLin([L, 0, 0]).map(v => gam(Math.min(1, Math.max(0, v))) * 255);
+}
+const labRgb = lab => labLin(lab).map(v => gam(Math.min(1, Math.max(0, v))) * 255);
+const difH = (a, b) => ((a - b + 540) % 360) - 180;
+const puxar = (h, alvo, t) => (h + difH(alvo, h) * t + 360) % 360;
+
+// rampa de 7 tons a partir de uma cor base (tom 4 = a cor base)
+function rampa(hex, contraste, desvio) {
+  const [Lb, Cb, hb] = lch(rgbLab(hexRgb(hex)));
+  const passo = Math.min(0.085, Math.max(0.03, (Lb - 0.08) / 4)) * contraste;
+  const out = [];
+  for (let i = 0; i < NIV; i++) {
+    const d = i - 4;
+    const L = Math.min(0.97, Math.max(0.12, Lb + d * passo));
+    const C = d === 0 ? Cb : Cb * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, Math.max(0, i / (NIV - 1)))));  // tom 4 = cor exata
+    const h = puxar(hb, d > 0 ? 85 : 265, Math.min(0.5, Math.abs(d) / 4 * 0.5) * desvio);
+    out.push(rgbHex(lchRgb([L, C, h])));
+  }
+  return out;
+}
+// variação de cor guardada como "desvio" (claridade, saturação, matiz), aplicada sobre a cor
+// escolhida no seletor na hora de pintar: mudar o seletor recolore todas as opções
+const sortearDesvio = (rnd, quanto) => [(rnd() - 0.5) * 0.1 * quanto, 1 + (rnd() - 0.5) * 0.6 * quanto, (rnd() - 0.5) * 24 * quanto];
+function clarear(hex, dL) {
+  const [L, C, h] = lch(rgbLab(hexRgb(hex)));
+  return rgbHex(lchRgb([Math.min(0.97, L + dL), C, h]));
+}
+function aplicarDesvio(hex, d) {
+  const [L, C, h] = lch(rgbLab(hexRgb(hex)));
+  return rgbHex(lchRgb([L + d[0], Math.max(0, C * d[1]), h + d[2]]));
+}
+
+// ================================================================ aleatório com semente
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const sorteio = (rnd, pesos) => { let s = pesos.reduce((a, b) => a + b, 0) * rnd(); for (let i = 0; i < pesos.length; i++) { s -= pesos[i]; if (s <= 0) return i; } return pesos.length - 1; };
+
+// ================================================================ aprender o sombreamento (estilo)
+// Cada pixel dos exemplos vira um "nível" de 0 (mais escuro) a 6 (mais claro). Para cada
+// situação (quais lados são borda, distância até a borda de cima/esquerda e de baixo/direita,
+// e os níveis do pixel de cima e da esquerda) guardamos quais níveis você usou.
+const NIV = 7, N4 = [[0, -1], [-1, 0], [0, 1], [1, 0]];
+let MOLDES = window.MOLDES || [];
+const ELEMENTOS = (window.ELEMENTOS || []).filter(e => e.metal);
+
+function niveis(m) {
+  const Ls = m.lab.map(l => l[0]), lo = Math.min(...Ls), hi = Math.max(...Ls);
+  return m.mapa.map(r => r.map(k => k < 0 ? -1 : Math.round((Ls[k] - lo) / (hi - lo + 1e-9) * (NIV - 1))));
+}
+const dentro = (x, y) => x >= 0 && x < 16 && y >= 0 && y < 16;
+const eBorda = (mask, x, y) => N4.some(([dx, dy]) => !dentro(x + dx, y + dy) || !mask[y + dy][x + dx]);
+function distBorda(mask, x, y, dx, dy) {
+  let d = 0;
+  for (;;) { x += dx; y += dy; d++; if (!dentro(x, y) || !mask[y][x]) return Math.min(d, 4); }
+}
+function contextos(mask, g, x, y) {
+  const e = N4.map(([dx, dy]) => dentro(x + dx, y + dy) && mask[y + dy][x + dx] ? 0 : 1).join("");
+  const tl = Math.min(distBorda(mask, x, y, 0, -1), distBorda(mask, x, y, -1, 0));
+  const br = Math.min(distBorda(mask, x, y, 0, 1), distBorda(mask, x, y, 1, 0));
+  const up = y > 0 && mask[y - 1][x] ? g[y - 1][x] : -1;
+  const lf = x > 0 && mask[y][x - 1] ? g[y][x - 1] : -1;
+  return [`${e}|${tl}|${br}|${up}|${lf}`, `${e}|${tl}|${br}|${up}`, `${e}|${tl}|${br}`, e];
+}
+let tabelas = null, acumInterior = null;
+function treinar(exemplos) {
+  tabelas = [new Map(), new Map(), new Map(), new Map()];
+  const interior = new Array(NIV).fill(0);
+  for (const m of exemplos) {
+    const g = niveis(m), mask = g.map(r => r.map(v => v >= 0));
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      if (!mask[y][x]) continue;
+      if (!eBorda(mask, x, y)) interior[g[y][x]]++;
+      contextos(mask, g, x, y).forEach((c, i) => {
+        if (!tabelas[i].has(c)) tabelas[i].set(c, new Array(NIV).fill(0));
+        tabelas[i].get(c)[g[y][x]]++;
+      });
+    }
+  }
+  // distribuição acumulada dos tons que você usa no miolo das peças (para casar com a foto)
+  const tot = interior.reduce((a, b) => a + b, 0) || 1;
+  let s = 0;
+  acumInterior = interior.map(v => (s += v) / tot);
+}
+// guia: para cada pixel, o nível sugerido (degradê diagonal da peça + um pouco da luz da foto).
+// Entre os tons que você usou nessa situação, sorteia puxando forte para o da guia.
+function sombrear(mask, rnd, guia) {
+  const g = mask.map(r => r.map(() => -1));
+  const sigma = 0.42;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    if (!mask[y][x]) continue;
+    g[y][x] = 3;
+    const cs = contextos(mask, g, x, y);
+    for (let i = 0; i < 4; i++) {
+      const h = tabelas[i].get(cs[i]);
+      if (!h || h.reduce((a, b) => a + b, 0) < (i < 3 ? 3 : 1)) continue;
+      let pesos = h.map(v => v ** 3);
+      const alvo = guia && guia[y][x];
+      if (alvo != null) {
+        const comFoto = pesos.map((p, v) => p * Math.exp(-((v - alvo) ** 2) / (2 * sigma * sigma)));
+        if (comFoto.reduce((a, b) => a + b, 0) > 1e-9) pesos = comFoto;
+      }
+      g[y][x] = sorteio(rnd, pesos);
+      break;
+    }
+  }
+  // limpeza: pixel interno sem nenhum vizinho do mesmo nível vira a mediana dos vizinhos
+  for (let y = 1; y < 15; y++) for (let x = 1; x < 15; x++) {
+    if (!mask[y][x] || eBorda(mask, x, y)) continue;
+    const viz = [];
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && mask[y + dy][x + dx]) viz.push(g[y + dy][x + dx]);
+    if (!viz.includes(g[y][x])) { viz.sort((a, b) => a - b); g[y][x] = viz[viz.length >> 1]; }
+  }
+  return g;
+}
+
+// ================================================================ fotos de referência
+// Cada foto vira: contorno da pedra (perfil polar a partir do centro), uma grade 48×48 com a
+// cor média de cada pedacinho, a cor principal e, se houver, a cor da mancha/impureza.
+const GRADE = 48;
+const fotos = [];
+let idFoto = 0;
+
+function kmeans(pts, k, iter = 14) {
+  if (pts.length <= k) return { centros: pts.map(p => p.slice()), rotulos: pts.map((_, i) => i) };
+  const dist2 = (p, c) => (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2;
+  const centros = [pts[Math.floor(pts.length / 2)].slice()];
+  while (centros.length < k) {  // k-means++ determinístico: pega o ponto mais longe
+    let melhor = 0, mi = 0;
+    pts.forEach((p, i) => { const d = Math.min(...centros.map(c => dist2(p, c))); if (d > melhor) { melhor = d; mi = i; } });
+    centros.push(pts[mi].slice());
+  }
+  const rotulos = new Array(pts.length).fill(0);
+  for (let it = 0; it < iter; it++) {
+    pts.forEach((p, i) => { let b = 0, bd = Infinity; centros.forEach((c, j) => { const d = dist2(p, c); if (d < bd) { bd = d; b = j; } }); rotulos[i] = b; });
+    const soma = centros.map(() => [0, 0, 0, 0]);
+    pts.forEach((p, i) => { const s = soma[rotulos[i]]; s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; s[3]++; });
+    soma.forEach((s, j) => { if (s[3]) centros[j] = [s[0] / s[3], s[1] / s[3], s[2] / s[3]]; });
+  }
+  return { centros, rotulos };
+}
+
+function otsu(vals) {
+  const max = Math.max(...vals) || 1, B = 128, hist = new Array(B).fill(0);
+  vals.forEach(v => hist[Math.min(B - 1, Math.floor(v / max * B))]++);
+  const tot = vals.length;
+  let somaT = 0; hist.forEach((h, i) => somaT += i * h);
+  let wB = 0, somaB = 0, melhor = 0, limiar = 0;
+  for (let i = 0; i < B; i++) {
+    wB += hist[i]; if (!wB) continue;
+    const wF = tot - wB; if (!wF) break;
+    somaB += i * hist[i];
+    const mB = somaB / wB, mF = (somaT - somaB) / wF, v = wB * wF * (mB - mF) ** 2;
+    if (v > melhor) { melhor = v; limiar = i; }
+  }
+  return (limiar + 0.5) / B * max;
+}
+
+// operações na máscara grande (W×H, Uint8Array)
+function erodir(m, W, H) {
+  const o = new Uint8Array(m.length);
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const i = y * W + x;
+    o[i] = m[i] && m[i - 1] && m[i + 1] && m[i - W] && m[i + W] ? 1 : 0;
+  }
+  return o;
+}
+function dilatar(m, W, H) {
+  const o = new Uint8Array(m.length);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x;
+    o[i] = m[i] || (x > 0 && m[i - 1]) || (x < W - 1 && m[i + 1]) || (y > 0 && m[i - W]) || (y < H - 1 && m[i + W]) ? 1 : 0;
+  }
+  return o;
+}
+function maiorPedaco(m, W, H) {
+  const rot = new Int32Array(m.length).fill(-1);
+  let melhor = -1, tamMelhor = 0, n = 0;
+  for (let i = 0; i < m.length; i++) {
+    if (!m[i] || rot[i] >= 0) continue;
+    const pilha = [i]; rot[i] = n; let tam = 0;
+    while (pilha.length) {
+      const j = pilha.pop(); tam++;
+      const x = j % W, y = (j / W) | 0;
+      for (const [dx, dy] of N4) {
+        const nx = x + dx, ny = y + dy, k = ny * W + nx;
+        if (nx >= 0 && nx < W && ny >= 0 && ny < H && m[k] && rot[k] < 0) { rot[k] = n; pilha.push(k); }
+      }
+    }
+    if (tam > tamMelhor) { tamMelhor = tam; melhor = n; }
+    n++;
+  }
+  const o = new Uint8Array(m.length);
+  for (let i = 0; i < m.length; i++) o[i] = rot[i] === melhor ? 1 : 0;
+  // tapa buracos: tudo que não é alcançável a partir da moldura pelo fundo vira pedra
+  const fora = new Uint8Array(m.length), pilha = [];
+  for (let x = 0; x < W; x++) pilha.push(x, (H - 1) * W + x);
+  for (let y = 0; y < H; y++) pilha.push(y * W, y * W + W - 1);
+  while (pilha.length) {
+    const j = pilha.pop();
+    if (fora[j] || o[j]) continue;
+    fora[j] = 1;
+    const x = j % W, y = (j / W) | 0;
+    if (x > 0) pilha.push(j - 1); if (x < W - 1) pilha.push(j + 1);
+    if (y > 0) pilha.push(j - W); if (y < H - 1) pilha.push(j + W);
+  }
+  for (let i = 0; i < m.length; i++) o[i] = fora[i] ? 0 : 1;
+  return o;
+}
+
+function analisarFoto(img) {
+  const W0 = img.naturalWidth || img.width, H0 = img.naturalHeight || img.height;
+  const esc = Math.min(1, 220 / Math.max(W0, H0));
+  const W = Math.max(8, Math.round(W0 * esc)), H = Math.max(8, Math.round(H0 * esc));
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);  // PNG transparente: fundo branco
+  ctx.drawImage(img, 0, 0, W, H);
+  const px = ctx.getImageData(0, 0, W, H).data;
+  const lab = new Array(W * H);
+  for (let i = 0; i < W * H; i++) lab[i] = rgbLab([px[i * 4], px[i * 4 + 1], px[i * 4 + 2]]);
+
+  // fundo = cores da moldura da foto
+  const moldura = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++)
+    if (x < 3 || y < 3 || x >= W - 3 || y >= H - 3) moldura.push(lab[y * W + x]);
+  const km = kmeans(moldura, 3, 8);
+  const conta = km.centros.map((_, j) => km.rotulos.filter(r => r === j).length);
+  const fundos = km.centros.filter((_, j) => conta[j] >= moldura.length * 0.12);
+  const distF = lab.map(p => Math.min(...fundos.map(c => Math.hypot(p[0] - c[0], (p[1] - c[1]) * 2, (p[2] - c[2]) * 2))));
+  const limiar = Math.max(0.045, otsu(distF));
+  let m = new Uint8Array(W * H);
+  distF.forEach((d, i) => { m[i] = d > limiar ? 1 : 0; });
+  m = dilatar(erodir(m, W, H), W, H);
+  m = maiorPedaco(m, W, H);
+  let frac = m.reduce((a, b) => a + b, 0) / (W * H);
+  let aviso = "";
+  if (frac < 0.03 || frac > 0.93) {  // não deu para separar a pedra do fundo: usa o meio da foto
+    aviso = "não achei o fundo; usei o meio da foto";
+    m = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++)
+      m[y * W + x] = ((x + 0.5 - W / 2) / (W * 0.36)) ** 2 + ((y + 0.5 - H / 2) / (H * 0.36)) ** 2 <= 1 ? 1 : 0;
+    frac = m.reduce((a, b) => a + b, 0) / (W * H);
+  }
+
+  // centro e contorno (raio mais distante em 72 direções)
+  let cx = 0, cy = 0, n = 0;
+  for (let i = 0; i < W * H; i++) if (m[i]) { cx += i % W + 0.5; cy += ((i / W) | 0) + 0.5; n++; }
+  cx /= n; cy /= n;
+  const raios = [];
+  for (let k = 0; k < 72; k++) {
+    const a = k / 72 * 2 * Math.PI, ca = Math.cos(a), sa = Math.sin(a);
+    let r = 0;
+    for (let t = 0; t < W + H; t += 0.5) {
+      const x = Math.floor(cx + ca * t), y = Math.floor(cy + sa * t);
+      if (x < 0 || y < 0 || x >= W || y >= H) break;
+      if (m[y * W + x]) r = t + 0.5;
+    }
+    raios.push(r);
+  }
+  // suaviza pontas finas (mediana de 3) e usa um raio "típico" para a forma encher a textura
+  const suaves = raios.map((r, k) => [raios[(k + 71) % 72], r, raios[(k + 1) % 72]].sort((a, b) => a - b)[1]);
+  const R = suaves.slice().sort((a, b) => a - b)[Math.floor(72 * 0.8)] || 1;
+  const perfil = suaves.map((r, k) => { const a = k / 72 * 2 * Math.PI, q = Math.min(1.15, r / R); return [Math.cos(a) * q, Math.sin(a) * q]; });
+
+  // cores: grupos de cor da pedra; o maior é a cor principal; um grupo bem diferente vira mancha
+  const amostra = [], idxAmostra = [];
+  const passo = Math.max(1, Math.floor(n / 3000));
+  for (let i = 0, c = 0; i < W * H; i++) if (m[i] && (c++ % passo === 0)) { amostra.push(lab[i]); idxAmostra.push(i); }
+  const kc = kmeans(amostra, 4);
+  const tamG = kc.centros.map((_, j) => kc.rotulos.filter(r => r === j).length / amostra.length);
+  const ordem = kc.centros.map((_, j) => j).sort((a, b) => tamG[b] - tamG[a]);
+  // cor principal: média dos grupos que não são brilho estourado nem sombra preta
+  let soma = [0, 0, 0], peso = 0;
+  kc.centros.forEach((c, j) => { if (c[0] > 0.18 && !(c[0] > 0.9 && Math.hypot(c[1], c[2]) < 0.03)) { soma = soma.map((s, q) => s + c[q] * tamG[j]); peso += tamG[j]; } });
+  const media = peso ? soma.map(s => s / peso) : kc.centros[ordem[0]];
+  const croma = i => Math.hypot(lab[i][1], lab[i][2]);
+  const matiz = i => (Math.atan2(lab[i][2], lab[i][1]) * 180 / Math.PI + 360) % 360;
+  const hist = new Array(36).fill(0);
+  let nCor = 0;
+  for (let i = 0; i < W * H; i++) if (m[i] && croma(i) > 0.03) { hist[Math.floor(matiz(i) / 10)] += croma(i); nCor++; }
+  const pico = hist.indexOf(Math.max(...hist)) * 10 + 5;
+  // pedra colorida (cobre, ouro...): a cor principal vem só dos pixels da cor dominante, para o
+  // cinza/branco da rocha em volta não desbotar; pedra cinza: média geral
+  let principal = media;
+  if (nCor >= n * 0.2) {
+    let sm = [0, 0, 0], k = 0;
+    for (let i = 0; i < W * H; i++)
+      if (m[i] && croma(i) > 0.03 && lab[i][0] > 0.2 && Math.abs(difH(matiz(i), pico)) < 35) { sm = sm.map((v, q) => v + lab[i][q]); k++; }
+    if (k) principal = sm.map(v => v / k);
+  }
+  const [Lm, Cm, hm] = lch(principal);
+  const cor1 = rgbHex(lchRgb([Math.min(0.76, Math.max(0.5, Lm)), Math.min(0.12, Cm), hm]));
+  // mancha/impureza: pixels com cor bem diferente da principal (ex.: verde de oxidação no cobre)
+  const ehMancha = new Uint8Array(W * H);
+  const hBase = Cm > 0.03 ? hm : pico;
+  let nM = 0, somaM = [0, 0, 0];
+  for (let i = 0; i < W * H; i++) {
+    if (!m[i] || croma(i) < 0.04 || lab[i][0] < 0.2) continue;
+    if (Math.abs(difH(matiz(i), hBase)) > 45) { ehMancha[i] = 1; nM++; somaM = somaM.map((v, q) => v + lab[i][q]); }
+  }
+  let cor2 = null;
+  if (nM >= n * 0.02) {
+    const [L, C, h] = lch(somaM.map(v => v / nM));
+    cor2 = rgbHex(lchRgb([Math.min(0.78, Math.max(0.4, L)), Math.min(0.12, C), h]));
+  } else ehMancha.fill(0);
+
+  // grade 48×48 em volta do centro: claridade média, cobertura e quanto é mancha
+  const gL = new Float32Array(GRADE * GRADE), gN = new Float32Array(GRADE * GRADE), gM = new Float32Array(GRADE * GRADE), gC = new Array(GRADE * GRADE).fill(null);
+  for (let i = 0; i < W * H; i++) {
+    if (!m[i]) continue;
+    const u = (i % W + 0.5 - cx) / R, v = (((i / W) | 0) + 0.5 - cy) / R;
+    const gx = Math.floor((u + 1) / 2 * GRADE), gy = Math.floor((v + 1) / 2 * GRADE);
+    if (gx < 0 || gy < 0 || gx >= GRADE || gy >= GRADE) continue;
+    const k = gy * GRADE + gx;
+    gL[k] += lab[i][0]; gN[k]++; gM[k] += ehMancha[i];
+    gC[k] = gC[k] ? gC[k].map((s, q) => s + lab[i][q]) : lab[i].slice();
+  }
+
+  // recorte para mostrar: a pedra sem o fundo
+  const recorte = document.createElement("canvas"); recorte.width = W; recorte.height = H;
+  const rc = recorte.getContext("2d"), ri = rc.createImageData(W, H);
+  for (let i = 0; i < W * H; i++) if (m[i]) ri.data.set([px[i * 4], px[i * 4 + 1], px[i * 4 + 2], 255], i * 4);
+  rc.putImageData(ri, 0, 0);
+
+  return { perfil, gL, gN, gM, gC, cor1, cor2, aviso, recorte,
+           paleta: ordem.map(j => rgbHex(labRgb(kc.centros[j]))) };
+}
+
+// Uma textura sua vira uma referência igual a uma foto analisada: contorno (perfil polar) e a
+// grade de claridade/mancha. Assim, sem foto, a forma e a luz vêm das texturas marcadas.
+const cacheRef = new Map();
+function referenciaDoMolde(m) {
+  if (cacheRef.has(m.nome)) return cacheRef.get(m.nome);
+  const cheio = (x, y) => x >= 0 && y >= 0 && x < 16 && y < 16 && m.mapa[y][x] >= 0;
+  let cx = 0, cy = 0, n = 0;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (cheio(x, y)) { cx += x + 0.5; cy += y + 0.5; n++; }
+  if (n < 6) { cacheRef.set(m.nome, null); return null; }
+  cx /= n; cy /= n;
+  const raios = [];
+  for (let k = 0; k < 72; k++) {
+    const a = k / 72 * 2 * Math.PI, ca = Math.cos(a), sa = Math.sin(a);
+    let r = 0;
+    for (let t = 0; t < 24; t += 0.25) if (cheio(Math.floor(cx + ca * t), Math.floor(cy + sa * t))) r = t + 0.25;
+    raios.push(r);
+  }
+  const R = raios.slice().sort((a, b) => a - b)[Math.floor(72 * 0.8)] || 1;
+  const perfil = raios.map((r, k) => { const a = k / 72 * 2 * Math.PI, q = Math.min(1.15, r / R); return [Math.cos(a) * q, Math.sin(a) * q]; });
+  // material principal = o de mais pixels; os outros contam como mancha
+  const porMat = {};
+  m.material.forEach((mt, k) => { porMat[mt] = (porMat[mt] || 0) + m.pixels[k]; });
+  const matPrincipal = +Object.keys(porMat).sort((a, b) => porMat[b] - porMat[a])[0];
+  const gL = new Float32Array(GRADE * GRADE), gN = new Float32Array(GRADE * GRADE), gM = new Float32Array(GRADE * GRADE), gC = new Array(GRADE * GRADE).fill(null);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    if (!cheio(x, y)) continue;
+    const k = m.mapa[y][x], lab = m.lab[k];
+    for (let sy = 0; sy < 4; sy++) for (let sx = 0; sx < 4; sx++) {
+      const u = (x + (sx + 0.5) / 4 - cx) / R, v = (y + (sy + 0.5) / 4 - cy) / R;
+      const gx = Math.floor((u + 1) / 2 * GRADE), gy = Math.floor((v + 1) / 2 * GRADE);
+      if (gx < 0 || gy < 0 || gx >= GRADE || gy >= GRADE) continue;
+      const g = gy * GRADE + gx;
+      gL[g] += lab[0]; gN[g]++; gM[g] += m.material[k] !== matPrincipal ? 1 : 0;
+      gC[g] = gC[g] ? gC[g].map((s, q) => s + lab[q]) : lab.slice();
+    }
+  }
+  const ref = { nome: m.nome, exemplo: true, on: true, dados: { perfil, gL, gN, gM, gC } };
+  cacheRef.set(m.nome, ref);
+  return ref;
+}
+
+// lê a grade da foto em volta de (u, v) num raio r (unidades da foto, -1..1)
+function lerFoto(foto, u, v, r) {
+  for (let tent = 0; tent < 4; tent++, r *= 1.8) {
+    const x0 = Math.max(0, Math.floor((u - r + 1) / 2 * GRADE)), x1 = Math.min(GRADE - 1, Math.floor((u + r + 1) / 2 * GRADE));
+    const y0 = Math.max(0, Math.floor((v - r + 1) / 2 * GRADE)), y1 = Math.min(GRADE - 1, Math.floor((v + r + 1) / 2 * GRADE));
+    let L = 0, n = 0, mm = 0, cor = [0, 0, 0];
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const k = y * GRADE + x;
+      if (!foto.gN[k]) continue;
+      L += foto.gL[k]; n += foto.gN[k]; mm += foto.gM[k];
+      cor = cor.map((s, q) => s + foto.gC[k][q]);
+    }
+    if (n) return { L: L / n, mancha: mm / n, cor: cor.map(s => s / n) };
+  }
+  return null;
+}
+
+// Douglas-Peucker num contorno fechado: menos pontos = lados mais retos
+function simplificar(pts, eps) {
+  const dSeg = (p, a, b) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
+    const t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0;
+    return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+  };
+  const dp = (lista) => {
+    let md = 0, mi = 0;
+    for (let i = 1; i < lista.length - 1; i++) { const d = dSeg(lista[i], lista[0], lista[lista.length - 1]); if (d > md) { md = d; mi = i; } }
+    if (md <= eps) return [lista[0], lista[lista.length - 1]];
+    return dp(lista.slice(0, mi + 1)).slice(0, -1).concat(dp(lista.slice(mi)));
+  };
+  let far = 0, fd = 0;
+  pts.forEach((p, i) => { const d = Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]); if (d > fd) { fd = d; far = i; } });
+  const a = dp(pts.slice(0, far + 1)), b = dp(pts.slice(far).concat([pts[0]]));
+  const out = a.slice(0, -1).concat(b.slice(0, -1));
+  return out.length >= 5 || eps < 0.005 ? out : simplificar(pts, eps / 2);
+}
+
+// ================================================================ formas
+function dentroPoligono(p, x, y) {
+  let c = false;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const [x1, y1] = p[i], [x2, y2] = p[j];
+    if ((y1 > y) !== (y2 > y) && x < (x2 - x1) * (y - y1) / (y2 - y1) + x1) c = !c;
+  }
+  return c;
+}
+function poligono(rnd, cx, cy, rx, ry, ang, irreg) {
+  const n = 5 + Math.floor(rnd() * 4), ini = rnd() * 6.3, pts = [];
+  for (let i = 0; i < n; i++) {
+    const t = ini + (i + (rnd() - 0.5) * 0.6) / n * 2 * Math.PI;
+    const r = 1 - irreg + rnd() * irreg;
+    const px = Math.cos(t) * rx * r, py = Math.sin(t) * ry * r;
+    pts.push([cx + px * Math.cos(ang) - py * Math.sin(ang), cy + px * Math.sin(ang) + py * Math.cos(ang)]);
+  }
+  return pts;
+}
+const areaPol = p => Math.abs(p.reduce((a, [x1, y1], i) => { const [x2, y2] = p[(i + 1) % p.length]; return a + x1 * y2 - x2 * y1; }, 0)) / 2;
+// amplia por k em volta da origem e depois desloca (dx, dy); a ligação com a foto acompanha
+function moverPeca(p, k, dx, dy) {
+  p.pts = p.pts.map(([x, y]) => [x * k + dx, y * k + dy]);
+  if (p.t) { p.t.s *= k; p.t.cx = p.t.cx * k + dx; p.t.cy = p.t.cy * k + dy; }
+}
+const mascara = p => Array.from({ length: 16 }, (_, y) => Array.from({ length: 16 }, (_, x) =>
+  dentroPoligono(p, x + 0.5, y + 0.5)));
+
+// transformação foto (u, v em -1..1) <-> pixel da textura
+const ida = (t, u, v) => {
+  u = (t.espelho ? -u : u) * t.ax; v = v / t.ax;
+  const c = Math.cos(t.ang), s = Math.sin(t.ang);
+  return [t.cx + (u * c - v * s) * t.s, t.cy + (u * s + v * c) * t.s];
+};
+const volta = (t, x, y) => {
+  const c = Math.cos(t.ang), s = Math.sin(t.ang), dx = (x - t.cx) / t.s, dy = (y - t.cy) / t.s;
+  let u = dx * c + dy * s, v = -dx * s + dy * c;
+  u /= t.ax; v *= t.ax;
+  return [t.espelho ? -u : u, v];
+};
+function pecaFoto(rnd, foto, o, cx, cy, escala, pequena) {
+  const t = { espelho: rnd() < 0.5, ax: 1 + (rnd() - 0.5) * 0.25, ang: (rnd() - 0.5) * 2 * o.giro, s: escala, cx, cy };
+  // pedaço pequeno: contorno bem mais simples (poucos lados retos), senão vira espinho
+  const base = simplificar(foto.dados.perfil, (0.02 + o.angulos * 0.2) * (pequena ? 3 : 1));
+  const pts = base.map(([u, v]) => { const r = 1 - o.irreg * 0.6 * rnd(); return ida(t, u * r, v * r); });
+  return { pts, t, foto };
+}
+
+function forma(rnd, o) {
+  const pecas = [];
+  const fotosOn = fotos.filter(f => f.on && f.dados);
+  const deExemplo = !fotosOn.length && o.formaSemFoto === "estilo";
+  const comFoto = fotosOn.length ? fotosOn
+    : deExemplo ? MOLDES.filter(m => ligados.has(m.nome)).map(referenciaDoMolde).filter(Boolean) : [];
+  const sorteiaFoto = () => comFoto[Math.floor(rnd() * comFoto.length)];
+  // cada peça da lista: forma da foto (ou inventada) com a área pedida em pixels. A primeira é
+  // a principal; as outras ficam na frente, metade para fora da borda dela, espalhadas de cima
+  // à direita até embaixo à esquerda (como nas suas texturas)
+  o.pecas.forEach((c, i) => {
+    const p = comFoto.length ? pecaFoto(rnd, sorteiaFoto(), o, 0, 0, 1, i > 0 && c.tam < 60)
+      : { pts: poligono(rnd, 0, 0, 1, 0.7 + rnd() * 0.25, i ? (rnd() - 0.5) * 2 : o.inclin + (rnd() - 0.5) * 0.5, o.irreg) };
+    moverPeca(p, Math.sqrt(c.tam / Math.max(areaPol(p.pts), 1e-6)), 0, 0);
+    if (i > 0) {
+      const ang = -0.7 + 3 * (i - 1 + 0.2 + rnd() * 0.6) / (o.pecas.length - 1);
+      const dx = Math.cos(ang), dy = Math.sin(ang), r = Math.sqrt(c.tam / Math.PI);
+      let d = 0;
+      while (d < 20 && dentroPoligono(pecas[0].pts, d * dx, d * dy)) d += 0.25;
+      d = Math.max(d - 0.2 * r, 0.5 * r);
+      moverPeca(p, 1, d * dx, d * dy);
+    }
+    pecas.push(p);
+  });
+  // centraliza; se não couber em 16×16, encolhe tudo junto
+  const todos = pecas.flatMap(p => p.pts);
+  const xs = todos.map(p => p[0]), ys = todos.map(p => p[1]);
+  const bx = (Math.min(...xs) + Math.max(...xs)) / 2, by = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const lado = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  const k = lado > 15.6 ? 15.6 / lado : 1;
+  pecas.forEach(p => moverPeca(p, k, 8 - bx * k, 8 - by * k));
+  const cheias = pecas.map(p => mascara(p.pts));
+  const lab = Array.from({ length: 16 }, () => new Array(16).fill(-1));
+  cheias.forEach((m, i) => m.forEach((r, y) => r.forEach((v, x) => { if (v) lab[y][x] = i; })));
+  // tira pontas soltas
+  for (let k = 0; k < 2; k++) for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    if (lab[y][x] < 0) continue;
+    const n = N4.filter(([dx, dy]) => dentro(x + dx, y + dy) && lab[y + dy][x + dx] >= 0).length;
+    if (n <= 1) { lab[y][x] = -1; cheias.forEach(m => { m[y][x] = false; }); }
+  }
+  // degradê do estilo: em cada peça, claro em cima/esquerda escurecendo na diagonal até
+  // embaixo/direita, em faixas um pouco tortas (ruído suave). Recomeça em cada peça.
+  // "mais escuro / mais claro": entorta a distribuição (q^g), mais pixels de um lado
+  const gama = 2 ** (-o.claro * 1.3);
+  const nivelDoQuantil = q => {
+    q = q ** gama;
+    let v = 0; while (v < NIV - 1 && acumInterior[v] < q) v++;
+    const antes = v ? acumInterior[v - 1] : 0, larg = acumInterior[v] - antes || 1;
+    return v - 0.5 + (q - antes) / larg;
+  };
+  const ruido = Array.from({ length: 6 }, () => Array.from({ length: 6 }, () => rnd() - 0.5));
+  const suave = (x, y) => {
+    const gx = x / 4, gy = y / 4, ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy;
+    const r = (a, b) => ruido[b][a];
+    return (r(ix, iy) * (1 - fx) + r(ix + 1, iy) * fx) * (1 - fy) + (r(ix, iy + 1) * (1 - fx) + r(ix + 1, iy + 1) * fx) * fy;
+  };
+  const luzAng = Math.PI / 4 + (rnd() - 0.5) * 0.5, lc = Math.cos(luzAng), ls = Math.sin(luzAng);
+  const degrade = Array.from({ length: 16 }, () => new Array(16).fill(null));
+  cheias.forEach((m, i) => {
+    let lo = Infinity, hi = -Infinity;
+    m.forEach((r, y) => r.forEach((v, x) => { if (v) { const p = x * lc + y * ls; lo = Math.min(lo, p); hi = Math.max(hi, p); } }));
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      if (lab[y][x] !== i) continue;
+      const t = (x * lc + y * ls - lo) / (hi - lo || 1) + suave(x, y) * 0.16;
+      degrade[y][x] = nivelDoQuantil(Math.min(0.995, Math.max(0.005, 1 - t)));
+    }
+  });
+  // o que a foto diz de cada pixel: nível de luz (casado com os tons que você usa) e mancha
+  const guia = Array.from({ length: 16 }, () => new Array(16).fill(null));
+  const manchaFoto = Array.from({ length: 16 }, () => new Array(16).fill(false));
+  pecas.forEach((p, i) => {
+    if (!p.foto) return;
+    const lidos = [];
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      if (lab[y][x] !== i) continue;
+      const [u, v] = volta(p.t, x + 0.5, y + 0.5);
+      const r = lerFoto(p.foto.dados, u, v, 0.6 / p.t.s);
+      if (!r) continue;
+      lidos.push([x, y, r.L]);
+      manchaFoto[y][x] = r.mancha > 0.3;
+    }
+    // suaviza a luz da foto (média com os vizinhos da mesma peça) para não virar pontilhado
+    const Lmap = Array.from({ length: 16 }, () => new Array(16).fill(null));
+    lidos.forEach(([x, y, L]) => { Lmap[y][x] = L; });
+    lidos.forEach(l => {
+      const [x, y] = l;
+      let s = Lmap[y][x] * 2, n = 2;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++)
+        if ((dx || dy) && dentro(x + dx, y + dy) && Lmap[y + dy][x + dx] != null) { s += Lmap[y + dy][x + dx]; n++; }
+      l[2] = s / n;
+    });
+    lidos.sort((a, b) => a[2] - b[2]);
+    lidos.forEach(([x, y], k) => { guia[y][x] = nivelDoQuantil((k + 0.5) / lidos.length); });
+  });
+  // junta: o degradê manda; a luz da foto só puxa um pouco ("seguir a foto")
+  // textura sua como referência: a luz dela já está no estilo certo, então pesa mais que uma foto
+  const wFoto = deExemplo ? 0.3 + 0.5 * o.forca : 0.4 * o.forca;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    if (degrade[y][x] == null) continue;
+    guia[y][x] = guia[y][x] == null ? degrade[y][x] : degrade[y][x] * (1 - wFoto) + guia[y][x] * wFoto;
+  }
+  return { lab, cheias, guia, manchaFoto, fotos: pecas.map(p => p.foto || null), deExemplo };
+}
+
+// ================================================================ textura completa
+// Resultado: grade de [material, nível] (material 0 = principal, 1.. = tipos de mancha) ou null.
+function sombreado(f, rnd, o) {
+  const out = Array.from({ length: 16 }, () => new Array(16).fill(null));
+  // material da borda da peça i: vem depois da cor principal e das manchas (as cores dele saem
+  // de paletasPara: a cor própria da borda, ou os tons escuros da cor principal)
+  const nM = o.manchas.length, matBorda = i => 1 + nM + i;
+  f.cheias.forEach((cheia, i) => {
+    const g = sombrear(cheia, rnd, f.guia);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      if (f.lab[y][x] !== i) continue;
+      let nv = g[y][x];
+      // divisão entre peças: a peça de trás fica com uma linha escura (sombra) onde encosta
+      // na da frente; a da frente segue o próprio degradê (clara em cima/esquerda)
+      const viz = N4.map(([dx, dy]) => dentro(x + dx, y + dy) ? f.lab[y + dy][x + dx] : -1);
+      if (viz.some(j => j > i)) { out[y][x] = [matBorda(i), 1]; continue; }
+      if (viz.some(j => j >= 0 && j !== i) && nv < 2) nv = 2;
+      out[y][x] = [0, nv];
+    }
+  });
+  // contorno de fora: só 2 cores, como nas suas texturas. Lado de cima/esquerda aberto = tom 1
+  // (escuro claro); lado de baixo/direita aberto (e as pontas) = tom 0 (o mais escuro).
+  // O tom 0 fica só no contorno; no miolo vira tom 1. Cada peça usa a cor de borda dela.
+  const cheio = (x, y) => dentro(x, y) && f.lab[y][x] >= 0;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    if (!out[y][x]) continue;
+    const abertoBD = !cheio(x, y + 1) || !cheio(x + 1, y);
+    const abertoCE = !cheio(x, y - 1) || !cheio(x - 1, y);
+    if (abertoBD) out[y][x] = [matBorda(f.lab[y][x]), 0];
+    else if (abertoCE) out[y][x] = [matBorda(f.lab[y][x]), 1];
+    else if (out[y][x][0] === 0 && out[y][x][1] === 0) out[y][x][1] = 1;
+  }
+  // manchas: para cada tipo, "qtd" manchas de ~"tam" pixels (±2), crescidas a partir de uma
+  // semente no miolo da pedra. O tipo 1 prefere os lugares onde a foto mostra mancha.
+  // um pixel é livre se é miolo (cor principal) e os 4 vizinhos são da mesma peça: assim a
+  // mancha nunca come a borda nem a divisão entre peças, e uma mancha fica numa peça só
+  const livre = (x, y, p) => {
+    if (!dentro(x, y) || !out[y][x] || out[y][x][0] !== 0) return false;
+    const q = f.lab[y][x];
+    if (p != null && q !== p) return false;
+    return N4.every(([dx, dy]) => dentro(x + dx, y + dy) && f.lab[y + dy][x + dx] === q);
+  };
+  const ehMancha = (x, y) => dentro(x, y) && out[y][x] && out[y][x][0] >= 1 && out[y][x][0] <= nM;
+  const temFotoMancha = f.manchaFoto.some(r => r.some(v => v));
+  const marcas = [], blocos = [];
+  o.manchas.forEach((tipo, j) => {
+    const marca = Array.from({ length: 16 }, () => new Array(16).fill(false));
+    for (let n = 0; n < tipo.qtd; n++) {
+      const alvo = Math.max(1, tipo.tam + Math.round((rnd() - 0.5) * 4.99));
+      // não encosta em outra mancha já feita
+      const longe = (x, y, p) => livre(x, y, p) && !N4.some(([dx, dy]) => ehMancha(x + dx, y + dy));
+      let naFoto = j === 0 && temFotoMancha && rnd() < 0.35 + 0.65 * o.forca;
+      let opc = [];
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++)
+        if (longe(x, y) && (!naFoto || f.manchaFoto[y][x])) opc.push([x, y]);
+      if (!opc.length && naFoto) {  // o lugar da foto já está ocupado: vai para qualquer lugar livre
+        naFoto = false;
+        for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (longe(x, y)) opc.push([x, y]);
+      }
+      if (!opc.length) break;
+      const bloco = [opc[Math.floor(rnd() * opc.length)]], peca = f.lab[bloco[0][1]][bloco[0][0]];
+      const dentroBloco = new Set([bloco[0].join()]);
+      while (bloco.length < alvo) {
+        const front = [], pesos = [];
+        for (const [bx, by] of bloco) for (const [dx, dy] of N4) {
+          const x = bx + dx, y = by + dy;
+          if (!longe(x, y, peca) || dentroBloco.has(x + "," + y)) continue;
+          const viz = N4.filter(([ex, ey]) => dentroBloco.has((x + ex) + "," + (y + ey))).length;
+          front.push([x, y]);
+          pesos.push(viz ** 2 * (dx ? 1.3 : 1) * (naFoto && f.manchaFoto[y][x] ? 3 : 1));  // compacta, um pouco mais larga que alta
+        }
+        if (!front.length) break;
+        const p = front[sorteio(rnd, pesos)];
+        bloco.push(p); dentroBloco.add(p.join());
+      }
+      for (const [x, y] of bloco) { marca[y][x] = true; out[y][x] = [1 + j, out[y][x][1]]; }
+      blocos.push({ j, px: bloco, tons: tipo.tons || 1 });
+    }
+    marcas.push(marca);
+  });
+  // estilo da mancha: clara em cima, a borda de baixo mais escura
+  // estilo da mancha: o mesmo degradê diagonal da pedra, com "tons" cores da mancha.
+  // Os pixels são ordenados do canto de cima/esquerda ao de baixo/direita (com um pouco de
+  // ruído) e repartidos em faixas iguais, da mais clara à mais escura. O tom do meio é a cor
+  // escolhida (tom 4 da rampa).
+  const TONS_MANCHA = { 1: [4], 2: [5, 4], 3: [5, 4, 3], 4: [6, 5, 4, 3], 5: [6, 5, 4, 3, 2] };
+  blocos.forEach(({ j, px, tons }) => {
+    const niveis = TONS_MANCHA[Math.max(1, Math.min(5, tons))];
+    const ord = px.map(([x, y]) => [x, y, x * 0.9 + y + (rnd() - 0.5) * 0.9]).sort((a, b) => a[2] - b[2]);
+    const n = Math.min(niveis.length, ord.length);
+    ord.forEach(([x, y], k) => { out[y][x] = [1 + j, niveis[Math.min(n - 1, Math.floor(k * n / ord.length))]]; });
+  });
+  return out;
+}
+function pintar(canvas, grade, paletas) {
+  const ctx = canvas.getContext("2d"), img = ctx.createImageData(16, 16);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const c = grade[y][x];
+    if (!c) continue;
+    img.data.set([...hexRgb((paletas[c[0]] || paletas[0])[c[1]]), 255], (y * 16 + x) * 4);
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+// ================================================================ interface: fotos
+const $ = id => document.getElementById(id);
+const PROXY = u => "/imagem?url=" + encodeURIComponent(u);
+
+function addFoto(src, nome) {
+  const f = { id: ++idFoto, nome: nome || "foto", src, on: true, dados: null, erro: "" };
+  fotos.push(f);
+  montarFotos();
+  const img = new Image();
+  img.onload = () => {
+    try { f.dados = analisarFoto(img); }
+    catch (e) { f.erro = "não consegui ler os pixels (" + e.message + ")"; }
+    montarFotos();
+    if (f.dados) { usarCoresDaFoto(f); gerar(); }
+  };
+  img.onerror = () => { f.erro = "não abriu essa imagem (o site pode ter bloqueado; tente outra ou salve no computador e arraste)"; montarFotos(); };
+  img.src = src;
+}
+// foto nova: o seletor de cor principal vira a média das fotos em uso; se a foto tem mancha,
+// a primeira mancha pega a cor dela. Depois disso, quem manda são os seletores.
+function usarCoresDaFoto(f) {
+  const usadas = fotos.filter(x => x.on && x.dados);
+  if (usadas.length) {
+    const labs = usadas.map(x => rgbLab(hexRgb(x.dados.cor1)));
+    $("cor1").value = rgbHex(labRgb([0, 1, 2].map(q => labs.reduce((a, l) => a + l[q], 0) / labs.length)));
+  }
+  if (f.dados.cor2 && manchas[0]) { manchas[0].cor = f.dados.cor2; montarManchas(); }
+}
+function montarFotos() {
+  const box = $("fotos");
+  box.innerHTML = "";
+  fotos.forEach(f => {
+    const d = document.createElement("div");
+    d.className = "foto" + (f.on ? " on" : "");
+    d.title = "Clique para usar ou não usar esta foto";
+    const img = document.createElement("img");
+    img.src = f.src;
+    d.append(img);
+    if (f.dados) {
+      const rc = f.dados.recorte.cloneNode(); rc.getContext("2d").drawImage(f.dados.recorte, 0, 0); d.append(rc);
+    }
+    const t = document.createElement("div");
+    t.className = "txt";
+    const cores = f.dados ? `<span class="cores">${[f.dados.cor1, f.dados.cor2].filter(Boolean).map(c => `<i style="background:${c}"></i>`).join("")}</span> ` : "";
+    t.innerHTML = `<b></b>${f.erro ? `<span class="alerta">${f.erro}</span>` : !f.dados ? "carregando…" :
+      cores + (f.dados.cor2 ? "cor + mancha" : "cor") + (f.dados.aviso ? `<br><span class="alerta">${f.dados.aviso}</span>` : "")}`;
+    t.querySelector("b").textContent = f.nome;
+    d.append(t);
+    const x = document.createElement("button");
+    x.className = "x"; x.textContent = "×"; x.title = "tirar a foto";
+    x.onclick = e => { e.stopPropagation(); fotos.splice(fotos.indexOf(f), 1); montarFotos(); gerar(); };
+    d.append(x);
+    d.onclick = () => { f.on = !f.on; montarFotos(); gerar(); };
+    box.append(d);
+  });
+  const usadas = fotos.filter(f => f.on && f.dados).length;
+  $("infoFotos").textContent = !fotos.length
+    ? "A foto é a referência principal: dela saem a forma, as cores e as manchas. Sem foto, as formas são inventadas."
+    : `${usadas} foto(s) em uso. Clique numa foto para tirar ou pôr de volta. A segunda imagem mostra o que eu recortei como pedra.`;
+}
+function lerArquivos(lista) {
+  [...lista].filter(a => a.type.startsWith("image/")).forEach(a => addFoto(URL.createObjectURL(a), a.name));
+}
+function tituloDoLink(u) {
+  try { return decodeURIComponent(new URL(u).pathname.split("/").pop()) || "imagem"; } catch { return "imagem"; }
+}
+function usarLink(u) {
+  u = u.trim();
+  if (!u) return;
+  if (u.startsWith("data:image/")) return addFoto(u, "imagem colada");
+  if (!/^https?:\/\//.test(u)) { $("infoFotos").textContent = "Isso não parece um link de imagem (precisa começar com http)."; return; }
+  addFoto(PROXY(u), tituloDoLink(u));
+}
+
+const soltar = $("soltar");
+["dragenter", "dragover"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); soltar.classList.add("sobre"); }));
+["dragleave", "drop"].forEach(ev => document.addEventListener(ev, e => { if (ev === "drop" || !e.relatedTarget) soltar.classList.remove("sobre"); }));
+document.addEventListener("drop", e => {
+  e.preventDefault();
+  const dt = e.dataTransfer;
+  if (dt.files && dt.files.length) return lerArquivos(dt.files);
+  // imagem arrastada de outra aba (Google Imagens etc.): vem como HTML ou link
+  const html = dt.getData("text/html");
+  const src = html && (html.match(/<img[^>]+src="([^"]+)"/i) || [])[1];
+  const link = (src || dt.getData("text/uri-list") || dt.getData("text/plain") || "").split("\n")[0].replace(/&amp;/g, "&");
+  if (link) usarLink(link);
+});
+document.addEventListener("paste", e => {
+  if (e.target.tagName === "INPUT" && e.target.type === "text") return;
+  const arqs = [...e.clipboardData.items].filter(i => i.type.startsWith("image/")).map(i => i.getAsFile());
+  if (arqs.length) lerArquivos(arqs);
+  else usarLink(e.clipboardData.getData("text"));
+});
+$("escolherArq").onclick = () => $("arquivo").click();
+$("arquivo").onchange = e => { lerArquivos(e.target.files); e.target.value = ""; };
+$("usarLink").onclick = () => { usarLink($("link").value); $("link").value = ""; };
+$("link").onkeydown = e => { if (e.key === "Enter") $("usarLink").click(); };
+$("buscar").onclick = async () => {
+  const q = $("busca").value.trim();
+  if (!q) return;
+  const box = $("resultados");
+  box.innerHTML = `<span class="info" style="grid-column:1/-1">buscando…</span>`;
+  try {
+    const el = ELEMENTOS.find(e => e.simbolo === $("elemento").value);
+    const j = await (await fetch("/buscar?q=" + encodeURIComponent(q) + (el ? "&elemento=" + encodeURIComponent(el.nome) : ""))).json();
+    if (!j.ok) throw new Error(j.erro);
+    box.innerHTML = j.fotos.length ? "" : `<span class="info" style="grid-column:1/-1">nada encontrado; tente outras palavras (em inglês)</span>`;
+    j.fotos.forEach(r => {
+      const img = document.createElement("img");
+      img.src = PROXY(r.url); img.title = r.titulo + "\n(clique para usar)"; img.loading = "lazy"; img.onerror = () => img.remove();
+      img.onclick = () => { addFoto(PROXY(r.url), r.titulo); img.style.opacity = 0.3; };
+      box.append(img);
+    });
+  } catch (e) {
+    box.innerHTML = `<span class="info" style="grid-column:1/-1">a busca falhou: ${e.message || "o servidor está ligado?"}</span>`;
+  }
+};
+$("busca").onkeydown = e => { if (e.key === "Enter") $("buscar").click(); };
+
+// ================================================================ interface: gerar
+const ligados = new Set();
+let candidatos = [], escolhido = null, semente = Date.now() % 100000;
+
+function opcoes() {
+  return {
+    pecas: pecasCfg.map(p => ({ ...p })), irreg: +$("irreg").value, claro: +$("claro").value, formaSemFoto: $("formaSemFoto").value,
+    inclin: +$("inclin").value, manchas: manchas.map(m => ({ ...m })),
+    forca: +$("forca").value, angulos: +$("angulos").value, giro: +$("giro").value,
+  };
+}
+// cores finais = cores dos seletores + o pequeno desvio sorteado de cada opção
+function paletasPara(c) {
+  const ct = +$("contraste").value, dv = +$("desvio").value;
+  const rampaPrincipal = rampa(aplicarDesvio($("cor1").value, c.d1), ct, dv);
+  // "tons da cor": junta os níveis do miolo (1 a 6) em n faixas; cada faixa usa o tom do meio dela
+  const n = +$("tonsPrincipal").value, principal = rampaPrincipal.slice();
+  if (n < 6) {
+    const faixa = v => Math.floor((v - 1) * n / 6);
+    for (let v = 1; v < NIV; v++) {
+      const mesma = [1, 2, 3, 4, 5, 6].filter(w => faixa(w) === faixa(v));
+      principal[v] = rampaPrincipal[Math.round(mesma.reduce((a, b) => a + b, 0) / mesma.length)];
+    }
+  }
+  // borda de cada peça: tom 0 = escuro (baixo/direita), tom 1 = claro (cima/esquerda).
+  // Cor própria: o escuro é a cor escolhida e o claro um pouco mais claro. 1 cor: os dois iguais.
+  const bordas = pecasCfg.map(pc => {
+    const escuro = pc.cor || rampaPrincipal[0];
+    const claro = pc.cor ? clarear(pc.cor, 0.09) : rampaPrincipal[1];
+    const b = rampaPrincipal.slice();
+    b[0] = escuro; b[1] = pc.cores === 1 ? escuro : claro;
+    return b;
+  });
+  return [principal, ...manchas.map((m, j) => rampa(aplicarDesvio(m.cor, c.dm[j] || [0, 1, 0]), ct, dv)), ...bordas];
+}
+function novaCor(rnd) {
+  const q = +$("variacaoCor").value;
+  return { d1: sortearDesvio(rnd, q), dm: manchas.map(() => sortearDesvio(rnd, q * 0.5)) };
+}
+
+function montarExemplos() {
+  const box = $("exemplos");
+  box.innerHTML = "";
+  MOLDES.filter(m => m.tipo === "bruto").forEach(m => {
+    const d = document.createElement("div");
+    d.className = "ex" + (ligados.has(m.nome) ? " on" : "");
+    d.title = m.nome;
+    const c = document.createElement("canvas");
+    c.width = c.height = 16;
+    const ctx = c.getContext("2d"), img = ctx.createImageData(16, 16);
+    m.mapa.forEach((r, y) => r.forEach((k, x) => { if (k >= 0) img.data.set([...hexRgb(m.cores[k]), 255], (y * 16 + x) * 4); }));
+    ctx.putImageData(img, 0, 0);
+    const t = document.createElement("div");
+    t.textContent = m.nome.replace(/^raw_/, "");
+    d.append(c, t);
+    d.onclick = () => { ligados.has(m.nome) ? ligados.delete(m.nome) : ligados.add(m.nome); montarExemplos(); };
+    const lapis = document.createElement("button");
+    lapis.className = "lapis"; lapis.textContent = "✎"; lapis.title = "editar esta textura";
+    lapis.onclick = e => { e.stopPropagation(); abrirMoldeNoEditor(m.nome); };
+    d.append(lapis);
+    box.append(d);
+  });
+}
+
+function gerar() {
+  const exemplos = MOLDES.filter(m => ligados.has(m.nome));
+  if (!MOLDES.length) {
+    $("infoGerar").textContent = "As suas texturas não carregaram. Abra pelo endereço http://localhost:8765/criar.html " +
+      "(com o servidor ligado: python3 gerador_texturas/servidor.py), não pelo arquivo direto.";
+    return;
+  }
+  if (!exemplos.length) {
+    $("infoGerar").textContent = "Nenhuma textura marcada em \"2. Estilo\". Clique em pelo menos uma (fica com borda verde).";
+    return;
+  }
+  treinar(exemplos);
+  const o = opcoes();
+  const editada = escolhido && escolhido.editada ? escolhido : null;
+  candidatos = editada ? [editada] : [];
+  for (let k = candidatos.length; k < 16; k++) {
+    const s = ++semente * 7919, rnd = rng(s);
+    const f = forma(rnd, o);
+    candidatos.push({ forma: f, grade: sombreado(f, rnd, o), cor: novaCor(rnd), semente: s });
+  }
+  const nf = fotos.filter(f => f.on && f.dados).length;
+  $("infoGerar").textContent = (nf ? `forma e cor de ${nf} foto(s)` : o.formaSemFoto === "estilo" ? "sem foto: forma e luz das texturas marcadas" : "sem foto: formas inventadas") + ` · estilo de ${exemplos.length} textura(s)`;
+  mostrarCandidatos();
+  escolher(0);
+}
+function mostrarCandidatos() {
+  const box = $("candidatos");
+  box.innerHTML = "";
+  candidatos.forEach((c, i) => {
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = 16;
+    cv.className = c === escolhido ? "sel" : "";
+    desenhar(cv, c);
+    cv.onclick = () => escolher(i);
+    box.append(cv);
+  });
+}
+function escolher(i) {
+  escolhido = candidatos[i];
+  for (const id of ["grande", "slot", "real"]) desenhar($(id), escolhido);
+  [...$("candidatos").children].forEach((c, k) => c.className = k === i ? "sel" : "");
+  atualizarNome();
+  // editor aberto: mostra a escolhida (se ela não foi editada, acompanha as mudanças de cor)
+  if (!$("editor").hidden && !ed.molde && (ed.alvo !== escolhido || !escolhido.editada)) carregarEditor();
+}
+// candidato editado à mão: usa os pixels editados; senão pinta com as cores dos seletores
+function desenhar(canvas, c) {
+  if (c.editada) canvas.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(c.editada), 16, 16), 0, 0);
+  else pintar(canvas, c.grade, paletasPara(c.cor));
+}
+function redesenhar() { if (escolhido) { mostrarCandidatos(); escolher(candidatos.indexOf(escolhido)); } }
+
+function atualizarNome() {
+  const el = ELEMENTOS.find(e => e.simbolo === $("elemento").value);
+  $("nome").value = el ? `raw_${el.nome.toLowerCase()}.png` : "raw_novo.png";
+}
+function pngDoEscolhido() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 16;
+  desenhar(c, escolhido);
+  return c.toDataURL("image/png");
+}
+
+// ---------------------------------------------------------------- eventos
+document.querySelectorAll("label.linha").forEach(l => {
+  const inp = l.querySelector("input"), sp = l.querySelector("span");
+  if (!inp || !sp) return;
+  const mostra = () => { sp.textContent = inp.type === "range" ? (+inp.value).toFixed(2).replace(/\.00$/, "") : ""; };
+  inp.addEventListener("input", mostra); mostra();
+});
+for (const id of ["contraste", "desvio", "tonsPrincipal"]) $(id).addEventListener("input", redesenhar);
+$("cor1").addEventListener("input", redesenhar);
+$("variacaoCor").addEventListener("change", () => { candidatos.forEach(c => { c.cor = novaCor(rng(++semente * 31)); }); redesenhar(); });
+
+// ---------------------------------------------------------------- lista de manchas
+const manchas = [{ cor: "#b4a77a", qtd: 1, tam: 5, tons: 2 }];
+function montarManchas() {
+  const box = $("manchas");
+  box.innerHTML = "";
+  manchas.forEach((m, j) => {
+    const d = document.createElement("div");
+    d.className = "mancha";
+    d.innerHTML = `<input type="color" value="${m.cor}" title="cor da mancha ${j + 1}">quantas<input type="number" min="0" max="8" value="${m.qtd}">tamanho<input type="number" min="1" max="40" value="${m.tam}">tons<input type="number" min="1" max="5" value="${m.tons}" title="quantas cores a mancha usa no degradê (1 = cor lisa)"><button title="tirar este tipo">×</button>`;
+    const [cor, qtd, tam, tons] = d.querySelectorAll("input");
+    tons.onchange = () => { m.tons = Math.max(1, Math.min(5, Math.round(+tons.value || 1))); tons.value = m.tons; gerar(); };
+    cor.oninput = () => {
+      m.cor = cor.value;
+      redesenhar();
+    };
+    qtd.onchange = () => { m.qtd = Math.max(0, Math.min(8, Math.round(+qtd.value || 0))); gerar(); };
+    tam.onchange = () => { m.tam = Math.max(1, Math.min(40, Math.round(+tam.value || 1))); gerar(); };
+    d.querySelector("button").onclick = () => { manchas.splice(j, 1); montarManchas(); gerar(); };
+    box.append(d);
+  });
+}
+$("addMancha").onclick = () => {
+  const cores = ["#8f7b5a", "#6f7f62", "#9a6a52", "#c9c2b0"];
+  manchas.push({ cor: cores[manchas.length % cores.length], qtd: 1, tam: 3, tons: 2 });
+  montarManchas(); gerar();
+};
+// ---------------------------------------------------------------- lista de peças
+const pecasCfg = [{ tam: 110, cores: 2, cor: "" }, { tam: 30, cores: 2, cor: "" }];
+let ultimaCorBorda = "#3b2a22";
+function montarPecas() {
+  const box = $("pecas");
+  box.innerHTML = "";
+  pecasCfg.forEach((pc, i) => {
+    const d = document.createElement("div");
+    d.className = "peca";
+    d.innerHTML = `<b>${i + 1}</b>pixels<input type="number" min="4" max="220" value="${pc.tam}" title="tamanho da peça ${i + 1} em pixels">borda` +
+      `<select title="quantas cores na borda"><option value="2">2 cores</option><option value="1">1 cor</option></select>` +
+      `<label title="escolher a cor da borda desta peça"><input type="checkbox"${pc.cor ? " checked" : ""}> cor própria</label>` +
+      `<input type="color" value="${pc.cor || ultimaCorBorda}"${pc.cor ? "" : " disabled"} title="cor da borda (a parte escura)">` +
+      (i ? `<button title="tirar esta peça">×</button>` : "<span></span>");
+    const [tam, , cor] = d.querySelectorAll("input"), sel = d.querySelector("select"), marcar = d.querySelector("input[type=checkbox]");
+    sel.value = String(pc.cores);
+    tam.onchange = () => { pc.tam = Math.max(4, Math.min(220, Math.round(+tam.value || 4))); tam.value = pc.tam; gerar(); };
+    sel.onchange = () => { pc.cores = +sel.value; redesenhar(); };
+    marcar.onchange = () => { pc.cor = marcar.checked ? cor.value : ""; cor.disabled = !marcar.checked; redesenhar(); };
+    cor.oninput = () => { pc.cor = ultimaCorBorda = cor.value; redesenhar(); };
+    const x = d.querySelector("button");
+    if (x) x.onclick = () => { pecasCfg.splice(i, 1); montarPecas(); gerar(); };
+    box.append(d);
+  });
+}
+$("addPeca").onclick = () => {
+  if (pecasCfg.length >= 5) return;
+  pecasCfg.push({ tam: 25, cores: 2, cor: "" });
+  montarPecas(); gerar();
+};
+for (const id of ["forca", "angulos", "giro", "irreg", "inclin", "claro", "formaSemFoto"]) $(id).addEventListener("change", gerar);
+$("gerar").onclick = gerar;
+$("variarForma").onclick = () => {
+  if (!escolhido || !podePerderEdicao()) return;
+  escolhido.editada = null;
+  const rnd = rng(++semente * 104729);
+  escolhido.grade = sombreado(escolhido.forma, rnd, opcoes());
+  redesenhar();
+};
+$("variarCor").onclick = () => { if (!escolhido || !podePerderEdicao()) return; escolhido.editada = null; escolhido.cor = novaCor(rng(++semente * 15485863)); redesenhar(); };
+$("elemento").innerHTML = `<option value="">elemento: (escolha)</option>` +
+  ELEMENTOS.map(e => `<option value="${e.simbolo}">${e.nome} (${e.simbolo})</option>`).join("");
+$("elemento").onchange = () => {
+  atualizarNome();
+  const el = ELEMENTOS.find(e => e.simbolo === $("elemento").value);
+  if (!el) return;
+  $("busca").value = `${el.nome.toLowerCase()} element`;
+  if (fotos.some(f => f.on && f.dados)) return;  // com foto, a cor vem da foto
+  // sem foto: a cor do mod é forte demais, usa o matiz dela com pouca saturação
+  const [L, C, h] = lch(rgbLab(hexRgb(el.cor)));
+  $("cor1").value = rgbHex(lchRgb([Math.min(0.8, Math.max(0.45, L)), Math.min(C, 0.05), h]));
+  $("cor1").dispatchEvent(new Event("input"));
+};
+$("baixar").onclick = () => {
+  if (!escolhido) return;
+  const a = document.createElement("a");
+  a.download = $("nome").value || "textura.png";
+  a.href = pngDoEscolhido();
+  a.click();
+};
+$("guardar").onclick = async () => {
+  if (!escolhido) return;
+  const nome = ($("nome").value || "raw_novo.png").replace(/\.png$/i, "") + "_" + escolhido.semente;
+  try {
+    const r = await fetch("/salvar", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome, png: pngDoEscolhido() }) });
+    const j = await r.json();
+    $("infoSalvar").textContent = j.ok ? `guardada em fontes_extra/${j.arquivo}; recarregue a página para ela virar exemplo` : `erro: ${j.erro}`;
+  } catch (e) {
+    $("infoSalvar").textContent = "para guardar, abra pela ferramenta: python3 servidor.py";
+  }
+};
+
+// ================================================================ editor de pixels
+// Trabalha numa cópia RGBA 16×16 da textura escolhida. Cada traço guarda um passo para desfazer.
+// A cópia editada fica no próprio candidato (c.editada) e passa a valer para mostrar, baixar e
+// guardar. As cores dos seletores não mexem mais numa textura editada.
+const ed = { alvo: null, molde: null, mudou: false, px: new Uint8ClampedArray(1024), antes: [], depois: [], ferr: "pincel", cor: [122, 106, 85, 255], recentes: [], hover: null, ultimo: null, apertado: false };
+const LADO = 25;
+function podePerderEdicao() {
+  return !escolhido || !escolhido.editada || confirm("Esta textura foi editada à mão. Isso descarta a edição. Continuar?");
+}
+function modoEditor() {
+  const m = ed.molde;
+  $("edTitulo").textContent = m ? "Editando: " + m.nome : "Editor de pixels";
+  $("salvarMolde").hidden = !m;
+  $("descartarEdicao").textContent = m ? "voltar ao arquivo" : "descartar edição";
+  $("descartarEdicao").title = m ? "Desfaz tudo que não foi salvo" : "Volta para a textura como o gerador fez";
+}
+function carregarEditor() {
+  if (!escolhido) return;
+  ed.molde = null; ed.mudou = false; modoEditor();
+  ed.alvo = escolhido;
+  if (escolhido.editada) ed.px = new Uint8ClampedArray(escolhido.editada);
+  else {
+    const c = document.createElement("canvas");
+    c.width = c.height = 16;
+    pintar(c, escolhido.grade, paletasPara(escolhido.cor));
+    ed.px = new Uint8ClampedArray(c.getContext("2d").getImageData(0, 0, 16, 16).data);
+  }
+  ed.antes = []; ed.depois = [];
+  $("infoEditor").textContent = escolhido.editada ? "esta textura tem edição à mão" : "";
+  atualizarEditor();
+}
+const pegar = (x, y) => Array.from(ed.px.slice((y * 16 + x) * 4, (y * 16 + x) * 4 + 4));
+const mesmaCor = (a, b) => a[3] === 0 && b[3] === 0 || a.every((v, i) => v === b[i]);
+function por(x, y, cor) { ed.px.set(cor, (y * 16 + x) * 4); }
+function atualizarEditor() {
+  const tela = $("tela"), ctx = tela.getContext("2d");
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const [r, g, b, a] = pegar(x, y);
+    // fundo xadrez onde é transparente
+    ctx.fillStyle = (x + y) % 2 ? "#3a3d42" : "#2f3236";
+    ctx.fillRect(x * LADO, y * LADO, LADO, LADO);
+    if (a) { ctx.fillStyle = `rgba(${r},${g},${b},${a / 255})`; ctx.fillRect(x * LADO, y * LADO, LADO, LADO); }
+  }
+  if ($("mostrarGrade").checked) {
+    ctx.strokeStyle = "#0000004d"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 1; i < 16; i++) { ctx.moveTo(i * LADO + 0.5, 0); ctx.lineTo(i * LADO + 0.5, 400); ctx.moveTo(0, i * LADO + 0.5); ctx.lineTo(400, i * LADO + 0.5); }
+    ctx.stroke();
+  }
+  if (ed.hover) {
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+    ctx.strokeRect(ed.hover[0] * LADO + 1, ed.hover[1] * LADO + 1, LADO - 2, LADO - 2);
+  }
+  const img = new ImageData(new Uint8ClampedArray(ed.px), 16, 16);
+  for (const id of ["edSlot", "edReal"]) $(id).getContext("2d").putImageData(img, 0, 0);
+  // amostras: as cores que a textura usa, do escuro para o claro
+  const vistas = new Map();
+  for (let i = 0; i < 256; i++) if (ed.px[i * 4 + 3]) {
+    const c = Array.from(ed.px.slice(i * 4, i * 4 + 4)), k = c.join();
+    if (!vistas.has(k)) vistas.set(k, c);
+  }
+  const ordenadas = [...vistas.values()].sort((a, b) => rgbLab(a)[0] - rgbLab(b)[0]);
+  montarAmostras($("amostrasTextura"), ordenadas);
+  montarAmostras($("amostrasRecentes"), ed.recentes);
+  $("desfazer").disabled = !ed.antes.length;
+  $("refazer").disabled = !ed.depois.length;
+}
+function montarAmostras(box, cores) {
+  box.innerHTML = "";
+  cores.forEach(c => {
+    const i = document.createElement("i");
+    i.style.background = rgbHex(c);
+    i.title = rgbHex(c);
+    if (mesmaCor(c, ed.cor)) i.className = "on";
+    i.onclick = () => usarCor(c);
+    box.append(i);
+  });
+}
+function usarCor(c) {
+  ed.cor = [c[0], c[1], c[2], 255];
+  $("corPincel").value = rgbHex(ed.cor);
+  $("hexPincel").textContent = rgbHex(ed.cor);
+  if (ed.ferr === "conta" || ed.ferr === "borracha") escolherFerr("pincel");
+  atualizarEditor();
+}
+function lembrarCor() {
+  ed.recentes = [ed.cor, ...ed.recentes.filter(c => !mesmaCor(c, ed.cor))].slice(0, 12);
+}
+function escolherFerr(f) {
+  ed.ferr = f;
+  document.querySelectorAll("#editor [data-ferr]").forEach(b => b.classList.toggle("on", b.dataset.ferr === f));
+}
+// editar uma das suas texturas (as de "2. Estilo")
+function carregarMolde(m) {
+  ed.molde = m; ed.alvo = null; ed.mudou = false; modoEditor();
+  ed.px = new Uint8ClampedArray(1024);
+  m.mapa.forEach((r, y) => r.forEach((k, x) => { if (k >= 0) ed.px.set([...hexRgb(m.cores[k]), 255], (y * 16 + x) * 4); }));
+  ed.antes = []; ed.depois = [];
+  $("infoEditor").textContent = "sua textura: as mudanças só vão para o arquivo ao clicar em Salvar no arquivo";
+  atualizarEditor();
+}
+function abrirMoldeNoEditor(nome) {
+  if (ed.molde && ed.mudou && !confirm(`As mudanças em ${ed.molde.nome} não foram salvas. Abrir outra mesmo assim?`)) return;
+  const m = MOLDES.find(x => x.nome === nome);
+  if (!m) return;
+  abrirPainel();
+  carregarMolde(m);
+}
+function pngDoEditor() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 16;
+  c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(ed.px), 16, 16), 0, 0);
+  return c.toDataURL("image/png");
+}
+// lê o moldes.js de novo (o servidor refaz ele depois de salvar)
+function recarregarMoldes() {
+  return new Promise((ok, erro) => {
+    const sc = document.createElement("script");
+    sc.src = "moldes.js?t=" + Date.now();
+    sc.onload = () => { MOLDES = window.MOLDES || []; cacheRef.clear(); montarExemplos(); sc.remove(); ok(); };
+    sc.onerror = erro;
+    document.body.append(sc);
+  });
+}
+$("salvarMolde").onclick = async () => {
+  const m = ed.molde;
+  if (!m) return;
+  if (!confirm(`Gravar por cima do arquivo de ${m.nome}? A versão antiga fica guardada em gerador_texturas/backup/.`)) return;
+  try {
+    const r = await fetch("/salvar_molde", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome: m.nome, png: pngDoEditor() }) });
+    const j = await r.json();
+    if (!j.ok) { $("infoEditor").textContent = "erro: " + j.erro; return; }
+    await recarregarMoldes();
+    ed.molde = MOLDES.find(x => x.nome === m.nome) || m;
+    ed.mudou = false;
+    $("infoEditor").textContent = `salvo em ${j.arquivo} (cópia da versão antiga: ${j.backup})`;
+  } catch (e) {
+    $("infoEditor").textContent = "não consegui salvar: o servidor está ligado? (" + e.message + ")";
+  }
+};
+// grava a edição no candidato e atualiza as miniaturas
+function salvarEdicao() {
+  if (ed.molde) { ed.mudou = true; $("infoEditor").textContent = "mudanças ainda não salvas"; return; }
+  if (!ed.alvo) return;
+  ed.alvo.editada = new Uint8ClampedArray(ed.px);
+  $("infoEditor").textContent = "esta textura tem edição à mão";
+  const i = candidatos.indexOf(ed.alvo);
+  if (i >= 0) {
+    desenhar($("candidatos").children[i], ed.alvo);
+    if (ed.alvo === escolhido) for (const id of ["grande", "slot", "real"]) desenhar($(id), escolhido);
+  }
+}
+function guardarPasso() { ed.antes.push(new Uint8ClampedArray(ed.px)); if (ed.antes.length > 200) ed.antes.shift(); ed.depois = []; }
+function aplicarEm(x, y, shift) {
+  if (ed.ferr === "conta") { const c = pegar(x, y); if (c[3]) usarCor(c); return false; }
+  if (ed.ferr === "borracha") { por(x, y, [0, 0, 0, 0]); return true; }
+  if (ed.ferr === "pincel") { por(x, y, ed.cor); return true; }
+  // balde: área ligada da mesma cor; com Shift, todos os pixels dessa cor
+  const alvo = pegar(x, y);
+  if (mesmaCor(alvo, ed.cor)) return false;
+  if (shift) {
+    for (let yy = 0; yy < 16; yy++) for (let xx = 0; xx < 16; xx++) if (mesmaCor(pegar(xx, yy), alvo)) por(xx, yy, ed.cor);
+    return true;
+  }
+  const pilha = [[x, y]];
+  while (pilha.length) {
+    const [px, py] = pilha.pop();
+    if (!dentro(px, py) || !mesmaCor(pegar(px, py), alvo)) continue;
+    por(px, py, ed.cor);
+    for (const [dx, dy] of N4) pilha.push([px + dx, py + dy]);
+  }
+  return true;
+}
+function celula(e) {
+  const r = $("tela").getBoundingClientRect();
+  const x = Math.floor((e.clientX - r.left) / r.width * 16), y = Math.floor((e.clientY - r.top) / r.height * 16);
+  return dentro(x, y) ? [x, y] : null;
+}
+$("tela").addEventListener("contextmenu", e => e.preventDefault());
+$("tela").addEventListener("pointerdown", e => {
+  const c = celula(e);
+  if (!c) return;
+  if (e.button === 2) { const cor = pegar(...c); if (cor[3]) usarCor(cor); return; }  // botão direito = conta-gotas
+  $("tela").setPointerCapture(e.pointerId);
+  guardarPasso();
+  const mudou = aplicarEm(c[0], c[1], e.shiftKey);
+  if (!mudou) ed.antes.pop();
+  else { if (ed.ferr !== "borracha") lembrarCor(); salvarEdicao(); }
+  ed.apertado = ed.ferr === "pincel" || ed.ferr === "borracha";
+  ed.ultimo = c;
+  atualizarEditor();
+});
+$("tela").addEventListener("pointermove", e => {
+  const c = celula(e);
+  ed.hover = c;
+  if (ed.apertado && c && ed.ultimo) {
+    // liga o pixel anterior ao atual, para o traço rápido não sair com buracos
+    let [x0, y0] = ed.ultimo;
+    const [x1, y1] = c, dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy;
+    for (;;) {
+      aplicarEm(x0, y0, false);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x0 += sx; }
+      if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+    ed.ultimo = c;
+    salvarEdicao();
+  }
+  atualizarEditor();
+});
+const soltarTraco = () => { ed.apertado = false; ed.ultimo = null; };
+$("tela").addEventListener("pointerup", soltarTraco);
+$("tela").addEventListener("pointercancel", soltarTraco);
+$("tela").addEventListener("pointerleave", () => { ed.hover = null; atualizarEditor(); });
+function desfazer() { if (!ed.antes.length) return; ed.depois.push(ed.px); ed.px = ed.antes.pop(); salvarEdicao(); atualizarEditor(); }
+function refazer() { if (!ed.depois.length) return; ed.antes.push(ed.px); ed.px = ed.depois.pop(); salvarEdicao(); atualizarEditor(); }
+$("desfazer").onclick = desfazer;
+$("refazer").onclick = refazer;
+document.querySelectorAll("#editor [data-ferr]").forEach(b => { b.onclick = () => escolherFerr(b.dataset.ferr); });
+$("corPincel").addEventListener("input", () => usarCor(hexRgb($("corPincel").value)));
+$("mostrarGrade").onchange = atualizarEditor;
+document.addEventListener("keydown", e => {
+  if ($("editor").hidden || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.type !== "range") return;
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === "z") { e.preventDefault(); e.shiftKey ? refazer() : desfazer(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === "y") { e.preventDefault(); refazer(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const f = { b: "pincel", e: "borracha", i: "conta", g: "balde" }[k];
+  if (f) escolherFerr(f);
+});
+function abrirPainel() {
+  $("editor").hidden = false;
+  document.querySelector("main").classList.add("comEditor");
+  $("editor").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+$("abrirEditor").onclick = () => {
+  if (ed.molde && ed.mudou && !confirm(`As mudanças em ${ed.molde.nome} não foram salvas. Trocar para a textura gerada mesmo assim?`)) return;
+  abrirPainel();
+  carregarEditor();
+};
+$("fecharEditor").onclick = () => {
+  if (ed.molde && ed.mudou && !confirm(`As mudanças em ${ed.molde.nome} não foram salvas. Fechar mesmo assim?`)) return; $("editor").hidden = true; document.querySelector("main").classList.remove("comEditor"); };
+$("descartarEdicao").onclick = () => {
+  if (ed.molde) {
+    if (ed.mudou && !confirm("Desfazer tudo que não foi salvo?")) return;
+    carregarMolde(ed.molde);
+    return;
+  }
+  if (!escolhido || !escolhido.editada || !confirm("Voltar para a textura como o gerador fez? A edição à mão se perde.")) return;
+  escolhido.editada = null;
+  redesenhar();
+  carregarEditor();
+};
+$("baixarEditor").onclick = () => {
+  if (!ed.molde) { $("baixar").click(); return; }
+  const a = document.createElement("a");
+  a.download = ed.molde.nome + ".png";
+  a.href = pngDoEditor();
+  a.click();
+};
+
+// começa com todos os brutos ligados
+MOLDES.filter(m => m.tipo === "bruto" && !m.nome.startsWith("Salt")).forEach(m => ligados.add(m.nome));
+montarExemplos();
+montarFotos();
+montarManchas();
+montarPecas();
+gerar();
+</script>
+</body>
+</html>
